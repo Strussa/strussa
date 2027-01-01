@@ -12,6 +12,7 @@ Read `docs/PROTOCOL.md` before touching a checker. Work through `docs/BUILD_PLAN
 - `npm run test:studio`: build the studio and test it in a browser (once: `npx playwright install chromium`)
 - `npm run test:reference`: Python reference against the saved vectors
 - `npm run test:rust`: Rust port
+- `npm run measure`: compute units and transaction sizes on a local Solana virtual machine
 - `npm run test:evm`: Solidity port
 - `npm run vectors`: rebuild vectors (needs Python and numpy)
 
