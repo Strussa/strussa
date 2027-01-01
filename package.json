@@ -13,7 +13,8 @@
     "build": "npm run build -w @strussa/studio",
     "test:studio": "npm run build && npm run e2e -w @strussa/studio",
     "test:reference": "python3 reference/verify_vectors.py",
-    "test:rust": "cd ports/rust && cargo run --release",
+    "test:rust": "cd ports/rust && cargo test --release",
+    "measure": "cd ports/solana-measure && node make-cases.ts && (cd program && cargo build-sbf --tools-version v1.57) && cd harness && SBF_OUT_DIR=../program/target/deploy RUST_LOG=off cargo run --release",
     "test:evm": "cd ports/evm && npm install && npm test",
     "vectors": "python3 reference/make_vectors.py"
   },

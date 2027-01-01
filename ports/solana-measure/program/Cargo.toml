@@ -1,0 +1,17 @@
+[package]
+name = "strussa-measure"
+version = "0.1.0"
+edition = "2021"
+[lib]
+crate-type = ["cdylib"]
+[dependencies]
+pinocchio = { version = "=0.12.0", default-features = false }
+solana-define-syscall = "=5.4.0"
+strussa-bridge-check = { path = "../../rust" }
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+[workspace]

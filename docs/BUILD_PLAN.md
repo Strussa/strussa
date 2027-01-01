@@ -35,9 +35,9 @@ Done when: it works on a mid-range Android phone, and a new player finishes in u
 Do not start task 4 until the owner confirms that 8 of 20 outside players returned within a week and 5 shared a replay.
 
 ## Task 3: measure before designing accounts (1 to 3 February)
-- [ ] Run the Rust checker as a minimal Solana program
-- [ ] Record compute units and transaction bytes for 5, 20 and 60 links
-- [ ] If 60 links uses more than 1 million units, lower the limit or split the check, and ask the owner which
+- [x] Run the Rust checker as a minimal Solana program
+- [x] Record compute units and transaction bytes for 5, 20 and 60 links
+- [x] If 60 links uses more than 1 million units, lower the limit or split the check, and ask the owner which
 
 Done when: results are in `docs/MEASUREMENTS.md`.
 
