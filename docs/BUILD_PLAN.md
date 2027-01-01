@@ -4,9 +4,9 @@ Dates follow the company plan. Each task is done only when its "Done when" line 
 
 ## Task 0: set up (4 January)
 - [ ] Finish the name checks for Strussa and Morain: CAC, trademarks, domains, X and GitHub
-- [ ] Create the GitHub organisation and one private repository
+- [x] Create the GitHub organisation and one private repository
 - [ ] Confirm the design prefix `strussa:design:v1`. **After launch it cannot change without a new version**
-- [ ] Add CI that runs the JavaScript, Rust and Solidity tests on every pull request
+- [x] Add CI that runs the JavaScript, Rust and Solidity tests on every pull request
 
 Done when: a pull request fails if any checker disagrees with the vectors.
 
