@@ -9,6 +9,7 @@ Strussa is a Solana program, a TypeScript library and client, and a browser stud
 | | |
 |---|---|
 | Live studio | [strussa.vercel.app](https://strussa.vercel.app) (no wallet needed) |
+| Demo video | [Strussa in 79 seconds](https://youtu.be/mzXssxaCzSQ) |
 | Docs | [Protocol](docs/PROTOCOL.md) · [Measurements](docs/MEASUREMENTS.md) · [Build plan](docs/BUILD_PLAN.md) |
 | Tests | [GitHub Actions](https://github.com/Strussa/strussa/actions/workflows/test.yml), on every change to `main` |
 | Source | [github.com/Strussa/strussa](https://github.com/Strussa/strussa), Apache-2.0 |
