@@ -1,0 +1,12 @@
+# The website needs only packages/core and apps/studio. Without this, a deploy scans hundreds of megabytes of Rust build files.
+ports
+reference
+vectors
+docs
+.github
+node_modules
+dist
+test-results
+playwright-report
+.env*
+.vercel
