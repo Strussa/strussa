@@ -3,100 +3,181 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#dfeaed">
-  <meta name="description" content="Build bridges, a crane and a tower. Load them up and see if they hold.">
-  <title>Strussa bridge challenge</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23163a3a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/src/style.css">
+  <script>/* Links shared before the game moved to /play/. */ if (/^#[cd]=/.test(location.hash)) location.replace("/play/" + location.hash);</script>
+  <title>Strussa: designs that prove themselves</title>
+  <meta name="description" content="An open protocol for designs that carry their own proof. Anyone can check one, on Solana or in a browser, and build on it. Bridges are first.">
+  <meta name="theme-color" content="#7cc9da">
+  <link rel="canonical" href="https://strussa.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://strussa.vercel.app/">
+  <meta property="og:title" content="Strussa: designs that prove themselves">
+  <meta property="og:description" content="Submit a design with its proof. Public rules check it, and anyone can build on it. Bridges are first.">
+  <meta property="og:image" content="https://strussa.vercel.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23102f31' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/src/landing.css">
 </head>
 <body>
-  <header>
-    <div class="title">
-      <h1>Strussa</h1>
-      <button id="challenges" aria-haspopup="dialog"><b id="level-name"></b><span aria-hidden="true">▾</span></button>
-      <p id="goal"></p>
+  <a class="skip" href="#why">Skip to content</a>
+  <header class="hero" id="top">
+    <svg id="scene" viewBox="-60 -70 220 130" preserveAspectRatio="xMidYMid slice" aria-label="A bridge you can change"></svg>
+    <nav aria-label="Main">
+      <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26L16 8zM16 8v16"/></svg>Strussa</a>
+      <a class="far" href="#how">How it works</a>
+      <a class="far" href="#developers">Developers</a>
+      <a class="far" href="#status">Status</a>
+      <a class="button small" href="/play/">Play</a>
+    </nav>
+    <div class="pitch">
+      <h1>Prove a design works. Let anyone build on it.</h1>
+      <p>Strussa is an open protocol where every design carries its own proof. Public rules check it, in a browser or on Solana, and no judge has to be trusted. Bridges are first.</p>
+      <p class="row"><a class="button" href="/play/">Play the bridge challenge</a><a class="button quiet" href="#how">See how it works</a></p>
     </div>
-    <dl>
-      <div><dt>Beam used</dt><dd id="length"></dd></div>
-      <div><dt>Your best</dt><dd id="best"></dd></div>
-    </dl>
+    <div class="panel">
+      <p id="verdict" role="status"></p>
+      <dl>
+        <div><dt>Beam used</dt><dd id="used"></dd></div>
+        <div><dt>Busiest beam</dt><dd id="busy"></dd></div>
+      </dl>
+      <label for="load">Load <output id="load-text" for="load"></output></label>
+      <input id="load" type="range" min="2" max="30" value="10" step="1">
+      <p class="fine">Drag the orange joint, or select it and use the arrow keys. This is the protocol's own checker, running in your browser.</p>
+    </div>
   </header>
+
   <main>
-    <canvas id="stage" tabindex="0" aria-label="Bridge drawing area"></canvas>
-    <div id="advice"><span id="advice-text" role="status"></span><button id="advice-do" hidden>Do it for me</button></div>
-    <button id="fit" hidden>Show all</button>
-    <div id="nudge" hidden>
-      <span id="where"></span>
-      <button data-nudge="-1,0" aria-label="Move joint left">←</button>
-      <button data-nudge="0,1" aria-label="Move joint up">↑</button>
-      <button data-nudge="0,-1" aria-label="Move joint down">↓</button>
-      <button data-nudge="1,0" aria-label="Move joint right">→</button>
-    </div>
-    <section id="outcome" hidden aria-live="polite">
-      <h2 id="outcome-title"></h2>
-      <p id="outcome-text"></p>
-      <div class="row">
-        <button id="next" class="primary">Next challenge</button>
-        <button id="show-fix" class="primary">Show me the fix</button>
-        <button id="enter">Enter the contest</button>
-        <button id="again">Keep building</button>
-        <button id="watch">Watch again</button>
-        <button id="outcome-share">Share</button>
+    <section class="band" id="why">
+      <h2>A good design travels as a picture. Its proof and its author get left behind.</h2>
+      <div class="pairs">
+        <article><h3>Contest organisers</h3><p class="was">Check every entry by hand, then defend the result.</p><p class="now">Publish the rules once. Every entry gets the same verdict, and anyone can repeat it.</p></article>
+        <article><h3>Designers and students</h3><p class="was">Share a design, and lose the credit when it is copied.</p><p class="now">Each accepted design records its builder and the design it improved on.</p></article>
+        <article><h3>Developers</h3><p class="was">Cannot rely on a design that was made in someone else's app.</p><p class="now">Read a checked design from Solana, or check it again yourself.</p></article>
       </div>
+    </section>
+
+    <section class="band dark" id="how">
+      <h2>Hard to find. Cheap to check.</h2>
+      <p class="lead">Finding a light bridge that holds takes skill or a lot of searching. Checking one takes a fraction of a second. Strussa leaves the search to people and puts only the check on-chain.</p>
+      <ol class="steps">
+        <li><h3>Design</h3><p>Draw it, or let a program search for it. This part happens off-chain and costs nothing.</p></li>
+        <li><h3>Prove</h3><p>The library works out the force in every beam and an order in which the structure can be built. That is the proof.</p></li>
+        <li><h3>Seal and raise</h3><p>In a contest, players publish a hash first and reveal later, so nobody can copy. The program checks size, strength, buckling, balance and rigidity.</p></li>
+        <li><h3>Build on it</h3><p>The full design, its score, its builder and its parent are stored. The next person can start from there.</p></li>
+      </ol>
+      <div class="cost">
+        <div>
+          <h3>It fits in one ordinary Solana transaction</h3>
+          <p>Our largest test entry has 60 beams, names a parent design, and stores everything on-chain.</p>
+        </div>
+        <div class="bars">
+          <p><b>78,690</b> compute units, of 200,000 allowed by default</p><div class="bar"><i style="width:39.3%"></i></div>
+          <p><b>1,042</b> bytes, of 1,232 in a standard transaction</p><div class="bar"><i style="width:84.6%"></i></div>
+          <p class="fine">Measured on a local copy of Solana's virtual machine, 1 January 2027.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band split" id="same">
+      <div>
+        <h2>One design, one ID, the same answer everywhere</h2>
+        <p>However its parts were drawn or listed, a design always has the same ID. The checker uses whole numbers only, so there is no rounding to disagree about.</p>
+        <p>We wrote it four times, in four languages, and ran all of them on the same 1,000 test designs. Every verdict, score and ID matched.</p>
+      </div>
+      <div class="ticket">
+        <p>The bridge at the top of this page</p>
+        <code id="design-id"></code>
+        <table>
+          <thead><tr><th scope="col">Checker</th><th scope="col">Test designs matched</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Python, the reference</th><td>1,000 of 1,000</td></tr>
+            <tr><th scope="row">TypeScript, for browsers</th><td>1,000 of 1,000</td></tr>
+            <tr><th scope="row">Rust, for Solana</th><td>1,000 of 1,000</td></tr>
+            <tr><th scope="row">Solidity, for EVM chains</th><td>1,000 of 1,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band sky" id="history">
+      <h2>Every improvement keeps its history</h2>
+      <p class="lead">Lower the top joint and the bridge gets lighter, until the sloping beams are squeezed too hard. Each of these holds the same tonne, and each names the one before it.</p>
+      <div id="family"></div>
+    </section>
+
+    <section class="band" id="uses">
+      <h2>Bridges are the first network. They will not be the last.</h2>
+      <p class="lead">Many useful networks share one rule: whatever arrives at a point must be balanced by what leaves it. A new kind of network needs a new checker. The records, history and contests stay the same.</p>
+      <div class="table"><table class="types">
+        <thead><tr><th scope="col">Network</th><th scope="col">A link is</th><th scope="col">What must balance</th><th scope="col">Where it stands</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Bridges and towers</th><td>A beam</td><td>Force</td><td><b>Working</b></td></tr>
+          <tr><th scope="row">Deliveries</th><td>A route</td><td>Goods</td><td>Small prototype, planned next</td></tr>
+          <tr><th scope="row">Water systems</th><td>A pipe</td><td>Flow</td><td>Needs rules for pressure</td></tr>
+          <tr><th scope="row">Power grids</th><td>A line</td><td>Electricity</td><td>Needs rules for voltage</td></tr>
+        </tbody>
+      </table></div>
+      <div class="pairs">
+        <article><h3>Run a contest</h3><p>Set the supports, the load and the deadline. Anyone will be able to create a challenge without asking us.</p></article>
+        <article><h3>Teach with it</h3><p>Students see which beam failed and why, and one way to fix it, in a browser with no account.</p></article>
+        <article><h3>Make a game of it</h3><p>Use checked designs as pieces of your own world, with credit to the people who built them.</p></article>
+      </div>
+    </section>
+
+    <section class="band dark split" id="developers">
+      <div>
+        <h2>Add checked designs to your own app</h2>
+        <p>The library solves and checks a design before anyone pays a fee, and it gives the same verdict as the Solana program. It needs no front-end framework.</p>
+        <ul>
+          <li><b>Browser only.</b> Check designs in an app or a test suite, with no wallet.</li>
+          <li><b>Use our program.</b> Create a challenge and send entries to it. Your app's ID can be stored with each one.</li>
+          <li><b>Build on it.</b> Put the Rust checker in your own program, or read Strussa records.</li>
+        </ul>
+        <p class="fine">The packages are not on npm or crates.io yet. They will be open source when they are released.</p>
+      </div>
+      <pre tabindex="0" aria-label="Example code"><code>import {
+  canonicalize, check, findBuildOrder, solve,
+} from "@strussa/core";
+
+const { points, links } =
+  canonicalize(drawing.points, drawing.links);
+
+const forces = solve(challenge, points, links);
+const order = findBuildOrder(points, links);
+
+if (forces &amp;&amp; order) {
+  const { code, score } =
+    check(challenge, points, links, forces, order);
+  // code: "OK", score: 24660 (millimetres)
+}</code></pre>
+    </section>
+
+    <section class="band" id="status">
+      <h2>What works today, and what does not yet</h2>
+      <div class="stages">
+        <article><h3>Working now</h3><ul><li>The browser game, with five challenges, hints and sharing</li><li>The bridge checker in four languages</li><li>The Solana contest program, tested on a local network</li></ul></article>
+        <article><h3>Next</h3><ul><li>Fuzz testing, then a public release on Solana's devnet</li><li>Packages on npm and crates.io, with a guide</li><li>A shared bridge that many people build together</li><li>The delivery checker</li></ul></article>
+        <article><h3>Only after an outside audit</h3><ul><li>Solana mainnet</li></ul></article>
+      </div>
+      <div class="faq">
+        <details><summary>Is there a token?</summary><p>No, and none is planned. Contest credits are free and cannot be sold or transferred.</p></details>
+        <details><summary>Can I build a real bridge from a design that passes?</summary><p>No. The model ignores beam weight, joints, wind, vibration and sideways movement. It is for games, contests and teaching. A design that passes here is not safe to build.</p></details>
+        <details><summary>Why Solana?</summary><p>The whole check and the full design fit in one ordinary transaction, so every accepted design can be stored on-chain where other programs can read it.</p></details>
+        <details><summary>Can the rules change after I enter?</summary><p>No. A challenge's rules are fixed when it is created. A change to the checker's rules needs a new version.</p></details>
+        <details><summary>Has it been audited?</summary><p>Not yet. It has its own tests for copied entries, late reveals and swapped accounts, but no outside review. That comes before mainnet.</p></details>
+      </div>
+    </section>
+
+    <section class="band last">
+      <h2>Build one that holds</h2>
+      <p>It starts with a small footbridge. There is nothing to install and no account.</p>
+      <p><a class="button" href="/play/">Play the bridge challenge</a></p>
     </section>
   </main>
   <footer>
-    <div class="tools" role="group" aria-label="Tools">
-      <button data-tool="beam" aria-pressed="true">Beam</button>
-      <button data-tool="move" aria-pressed="false">Move</button>
-      <button data-tool="delete" aria-pressed="false">Delete</button>
-    </div>
-    <div class="edits" role="group" aria-label="Edits">
-      <button id="undo">Undo</button>
-      <button id="redo">Redo</button>
-      <button id="clear">Clear</button>
-      <button id="hint">Hint</button>
-      <button id="share">Share</button>
-      <button id="contest">Contest</button>
-    </div>
-    <button id="test" class="primary">Test load</button>
-    <p class="warning">A game with a simplified model. A design that holds here is not safe to build.</p>
+    <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26L16 8zM16 8v16"/></svg>Strussa</p>
+    <p><a href="#how">How it works</a><a href="#developers">Developers</a><a href="#status">Status</a><a href="/play/">Play</a></p>
+    <p class="fine">Strussa uses simplified models. A design that passes is not safe to build.</p>
   </footer>
-  <dialog id="share-box" aria-labelledby="share-title">
-    <h2 id="share-title">Share this design</h2>
-    <label>Link to this design <input id="share-link" readonly></label>
-    <div class="row">
-      <button id="copy" class="primary">Copy link</button>
-      <button id="send" hidden>Send to…</button>
-    </div>
-    <p>The clip shows the full load test as a short video.</p>
-    <div class="row"><button id="clip">Make replay clip</button><a id="clip-file" hidden>Save clip</a><button id="clip-send" hidden>Send clip</button></div>
-    <p id="share-note" role="status"></p>
-    <form method="dialog"><button>Close</button></form>
-  </dialog>
-  <dialog id="level-box" aria-labelledby="level-title">
-    <h2 id="level-title">Choose a challenge</h2>
-    <ul id="levels"></ul>
-    <form method="dialog"><button>Close</button></form>
-  </dialog>
-  <dialog id="contest-box" aria-labelledby="contest-title">
-    <h2 id="contest-title">River bridge contest</h2>
-    <p>Lightest bridge wins. This runs on Solana's test network: it costs nothing real and there are no prizes. Designs here are for the game only, never for building.</p>
-    <p id="contest-phase"></p>
-    <div id="contest-wallets" class="row"></div>
-    <div class="row"><button id="contest-seal" class="primary" hidden></button><span id="contest-left"></span></div>
-    <p id="contest-note" role="status"></p>
-    <section id="contest-entries" hidden>
-      <h3>Your entries</h3>
-      <ul id="contest-mine" class="rows"></ul>
-      <div class="row"><button id="contest-backup" hidden>Save backup</button><label class="file">Restore backup<input id="contest-restore" type="file" accept="application/json,.json"></label></div>
-    </section>
-    <h3 id="contest-board-title">Leaderboard</h3>
-    <p id="contest-empty" hidden>No designs revealed yet.</p>
-    <ol id="contest-board" class="rows"></ol>
-    <form method="dialog"><button>Close</button></form>
-  </dialog>
-  <div id="toast" role="alert" hidden></div>
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/landing.ts"></script>
 </body>
 </html>

@@ -29,14 +29,14 @@ async function king(page: Page, h: number) {
 
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (e) => { throw e; });
-  await page.goto("/#c=river");
+  await page.goto("/play/#c=river");
   await expect(page.locator("#stage")).toHaveAttribute("data-view", /,/);      // first paint
   await expect(page.locator("#length")).toHaveText("10.000 m");
 });
 
 test("a first visit starts on the footbridge and is won by tracing", async ({ browser }) => {
   const page = await (await browser.newContext(test.info().project.use)).newPage();
-  await page.goto("/");
+  await page.goto("/play/");
   await expect(page.locator("#level-name")).toHaveText("Footbridge");
   for (const [from, to] of [[[0, 0], [30, 20]], [[60, 0], [30, 20]], [[30, 0], [30, 20]]] as [Spot, Spot][]) {
     await expect(page.locator("#advice-text")).toContainText("dotted line");

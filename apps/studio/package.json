@@ -11,6 +11,8 @@
     "e2e:contest": "playwright test -c playwright.contest.config.ts"
   },
   "dependencies": {
+    "@fontsource/barlow": "6.0.3",
+    "@fontsource/barlow-semi-condensed": "6.0.3",
     "@solana/wallet-standard-features": "1.5.0",
     "@strussa/client": "0.0.0",
     "@strussa/core": "0.0.0",
