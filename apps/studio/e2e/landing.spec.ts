@@ -42,6 +42,8 @@ test("old shared links still open the bridge, and Play opens the game", async ({
 test("nothing is cut off, and the warning is there", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator("footer")).toContainText("not safe to build");
+  for (const [name, href] of [["GitHub", "https://github.com/EmekaManuel"], ["X", "https://x.com/marrnueldev"], ["Email", "mailto:emekamanuel.work@gmail.com"]])
+    await expect(page.locator("footer").getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   const grip = (await page.locator("#grip").boundingBox())!, pitch = (await page.locator(".pitch .row").boundingBox())!, panel = (await page.locator(".panel").boundingBox())!;
   const hits = (a: typeof grip, b: typeof grip) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   expect([hits(grip, pitch), hits(grip, panel)]).toEqual([false, false]);

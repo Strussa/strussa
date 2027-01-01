@@ -133,7 +133,9 @@ code { font: 13px/1.7 var(--mono); }
 .last { text-align: center; background: radial-gradient(50% 90% at 50% 110%, #0f5c55 0, #0000 100%); }
 .last h2 { max-width: none; font-size: clamp(32px, 5vw, 62px); letter-spacing: -.035em; }
 .last p { margin-top: 14px; font-size: 18px; color: #b5b5b5; }
-.last .button { margin-top: 10px; }
+.last .row { justify-content: center; margin-top: 24px; }
+.last .fine { margin-top: 26px; font-size: 15px; color: #c4c4c4; }
+.last .fine a { color: #fff; text-underline-offset: 3px; }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 32px; padding: 24px var(--side); border-top: 1px solid var(--line); }
 footer p:nth-child(2) { display: flex; flex-wrap: wrap; gap: 0 24px; }
 footer a { padding: 10px 0; font-size: 15px; color: var(--soft); text-decoration: none; }
