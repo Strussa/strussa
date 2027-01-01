@@ -6,13 +6,17 @@ body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100d
 h1, h2, p, dl, dd { margin: 0; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top)); }
 h1 { font-size: 20px; line-height: 1.2; }
-h1 span { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--soft); }
+.title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; }
+#challenges { display: inline-flex; align-items: center; gap: 8px; }
+#goal { font-size: 15px; color: var(--soft); }
 dl { display: flex; gap: 20px; text-align: right; white-space: nowrap; }
 dt { font-size: 13px; color: var(--soft); }
 dd { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 main { position: relative; overflow: hidden; background: #dfeaed; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; }
-#advice { position: absolute; top: 12px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 7px 14px; border-radius: 8px; background: var(--paper); text-align: center; font-size: 15px; pointer-events: none; }
+#advice { display: flex; align-items: center; gap: 10px; position: absolute; top: 12px; left: 50%; width: max-content; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 7px 14px; border-radius: 8px; background: var(--paper); text-align: center; font-size: 15px; pointer-events: none; }
+#fit { position: absolute; left: 12px; bottom: 12px; }
+#advice button { pointer-events: auto; flex: none; margin-right: -6px; }
 #nudge { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 12px; background: var(--paper); }
 #nudge span { padding: 0 6px; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #nudge button { width: 44px; padding: 0; }
@@ -37,6 +41,11 @@ footer { display: grid; grid-template-columns: auto 1fr auto; align-items: cente
 #test { padding: 0 24px; }
 .warning { grid-column: 1 / -1; font-size: 14px; color: var(--soft); }
 dialog { width: min(440px, calc(100% - 24px)); padding: 20px; border: 0; border-radius: 14px; background: var(--paper); color: inherit; }
+#levels { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+#levels button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; padding: 10px 14px; text-align: left; }
+#levels button[aria-current=true] { border-color: var(--ink); background: #d3e4e5; }
+#levels small { grid-column: 1; font-size: 14px; color: var(--soft); }
+#levels i { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; }
 dialog::backdrop { background: #163a3a80; }
 dialog p { margin-top: 14px; font-size: 15px; }
 dialog label { display: block; margin-top: 12px; font-size: 14px; }
@@ -45,7 +54,10 @@ dialog form { margin-top: 14px; }
 #toast { position: fixed; top: 112px; left: 50%; max-width: calc(100% - 24px); transform: translateX(-50%); padding: 10px 16px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 15px; }
 @media (max-width: 700px) {
   header { padding: 8px 12px; align-items: flex-start; }
-  h1 span { font-size: 13px; }
+  .title { display: block; }
+  .title h1 { display: none; }
+  #goal { margin-top: 4px; font-size: 14px; }
+  #challenges { padding: 0 10px; }
   dl { gap: 12px; }
   dd { font-size: 16px; }
   footer { grid-template-columns: 1fr auto; padding-inline: 12px; }
@@ -55,4 +67,4 @@ dialog form { margin-top: 14px; }
   #test { padding: 0 16px; }
   .warning { font-size: 13px; }
 }
-@media (max-height: 480px) { h1 span { display: none; } header, footer { padding-block: 5px; } }
+@media (max-height: 480px) { #goal { display: none; } header, footer { padding-block: 5px; } }

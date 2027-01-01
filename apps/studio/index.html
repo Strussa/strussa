@@ -4,22 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#dfeaed">
-  <meta name="description" content="Cross 10 metres, hold one tonne, use as little beam as you can.">
+  <meta name="description" content="Build bridges, a crane and a tower. Load them up and see if they hold.">
   <title>Strussa bridge challenge</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23163a3a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
   <header>
-    <h1>Strussa <span>Cross 10 m. Hold 10 kN, about one tonne. Use the least beam.</span></h1>
+    <div class="title">
+      <h1>Strussa</h1>
+      <button id="challenges" aria-haspopup="dialog"><b id="level-name"></b><span aria-hidden="true">▾</span></button>
+      <p id="goal"></p>
+    </div>
     <dl>
-      <div><dt>Length</dt><dd id="length"></dd></div>
+      <div><dt>Beam used</dt><dd id="length"></dd></div>
       <div><dt>Your best</dt><dd id="best"></dd></div>
     </dl>
   </header>
   <main>
     <canvas id="stage" tabindex="0" aria-label="Bridge drawing area"></canvas>
-    <p id="advice" role="status"></p>
+    <div id="advice"><span id="advice-text" role="status"></span><button id="advice-do" hidden>Do it for me</button></div>
+    <button id="fit" hidden>Show all</button>
     <div id="nudge" hidden>
       <span id="where"></span>
       <button data-nudge="-1,0" aria-label="Move joint left">←</button>
@@ -31,7 +36,9 @@
       <h2 id="outcome-title"></h2>
       <p id="outcome-text"></p>
       <div class="row">
-        <button id="again" class="primary">Keep building</button>
+        <button id="next" class="primary">Next challenge</button>
+        <button id="show-fix" class="primary">Show me the fix</button>
+        <button id="again">Keep building</button>
         <button id="watch">Watch again</button>
         <button id="outcome-share">Share</button>
       </div>
@@ -47,14 +54,14 @@
       <button id="undo">Undo</button>
       <button id="redo">Redo</button>
       <button id="clear">Clear</button>
-      <button id="fit">Fit</button>
+      <button id="hint">Hint</button>
       <button id="share">Share</button>
     </div>
     <button id="test" class="primary">Test load</button>
-    <p class="warning">A game with a simplified model. A bridge that holds here is not safe to build.</p>
+    <p class="warning">A game with a simplified model. A design that holds here is not safe to build.</p>
   </footer>
   <dialog id="share-box" aria-labelledby="share-title">
-    <h2 id="share-title">Share this bridge</h2>
+    <h2 id="share-title">Share this design</h2>
     <label>Link to this design <input id="share-link" readonly></label>
     <div class="row">
       <button id="copy" class="primary">Copy link</button>
@@ -63,6 +70,11 @@
     <p>The clip shows the full load test as a short video.</p>
     <div class="row"><button id="clip">Make replay clip</button><a id="clip-file" hidden>Save clip</a><button id="clip-send" hidden>Send clip</button></div>
     <p id="share-note" role="status"></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="level-box" aria-labelledby="level-title">
+    <h2 id="level-title">Choose a challenge</h2>
+    <ul id="levels"></ul>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <div id="toast" role="alert" hidden></div>
