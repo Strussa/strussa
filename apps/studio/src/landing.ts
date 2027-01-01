@@ -1,6 +1,7 @@
 // The landing page's live bridge. Its verdict comes from the same core checker as the game and the protocol.
 import { evaluate, formatLength, type Result } from "./evaluate.ts";
 import { RIVER, type Design, type Level } from "./levels.ts";
+import { paint, SNIPPETS } from "./snippets.ts";
 
 const $ = <T extends Element = HTMLElement>(id: string) => document.getElementById(id) as unknown as T;
 const bridge = (x: number, y: number): Design => ({ points: [...RIVER.start.points, [x, y]], links: [...RIVER.start.links, [0, 3], [2, 3], [1, 3]] });
@@ -46,28 +47,42 @@ const STEPS: [string, string[]][] = [
   ["Strength, buckling", ["STRENGTH", "BUCKLING"]], ["Balance", ["BALANCE"]], ["Build order", ["RIGIDITY"]],
 ];
 
+// ---- Code
+let open = SNIPPETS[0];
+$("tabs").innerHTML = SNIPPETS.map((s) => `<button type="button" role="tab" id="tab-${s.id}" aria-controls="code" title="${s.note}">${s.file}</button>`).join("");
+function code() {
+  $("code").innerHTML = `<code>${paint(open.code({ joint: top, newtons: Number(load.value) * 1000 }))}</code>`;
+  $("code").setAttribute("aria-labelledby", `tab-${open.id}`);
+  for (const s of SNIPPETS) { const t = $(`tab-${s.id}`); t.setAttribute("aria-selected", String(s === open)); t.tabIndex = s === open ? 0 : -1; }
+}
+const pick = (i: number) => { open = SNIPPETS[(i + SNIPPETS.length) % SNIPPETS.length]; code(); return $(`tab-${open.id}`); };
+SNIPPETS.forEach((s, i) => {
+  $(`tab-${s.id}`).onclick = () => { pick(i); $("code").scrollTo(0, 0); };
+  $(`tab-${s.id}`).onkeydown = (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) pick(i + by).focus(); };
+});
+
 function show() {
+  code();
   const kN = Number(load.value), level: Level = { ...RIVER, challenge: { ...RIVER.challenge, loads: [[50, 0, 0, -kN * 1000]] } }, design = bridge(...top);
-  const from = performance.now(), r = evaluate(level, design), took = performance.now() - from;
-  const ok = r.code === "OK", size = 8 + kN * .3, use = r.percent ? r.percent[r.busiest] : 0;
+  const r = evaluate(level, design);
+  const ok = r.code === "OK", size = 8 + kN * .3;
   $("bridge").innerHTML = beams(design, r);
   $("weight").innerHTML = `<path d="M50 1.500V8" stroke="#fff" stroke-width=".5"/><rect x="${50 - size / 2}" y="8" width="${size}" height="${size}" rx="1.2" fill="#fff"/>
     <text x="50" y="${8 + size * .63}" text-anchor="middle" font-size="${size * .36}" font-weight="600" fill="#000">${kN / 10} t</text>`;
   handle.setAttribute("transform", `translate(${top[0]} ${-top[1]})`);
-  $("verdict").textContent = ok ? "It holds" : r.code === "BUCKLING" ? "It falls: a beam bends" : r.code === "STRENGTH" ? "It falls: a beam snaps" : "It falls";
+  $("verdict").textContent = ok ? "Accepted" : `Rejected: ${{ BUCKLING: "a beam bends", STRENGTH: "a beam snaps" }[r.code as string] ?? "it cannot stand"}`;
   $("verdict").className = ok ? "" : "bad";
   const stop = STEPS.findIndex(([, codes]) => codes.includes(r.code));
   $("log").innerHTML = STEPS.map(([name], i) => (stop < 0 || i < stop ? `<li>${name}<i>Passed</i></li>` : i === stop ? `<li class="no">${name}<i>Failed</i></li>` : `<li class="off">${name}<i>Not run</i></li>`)).join("");
-  $("used").textContent = formatLength(r.length);
-  $("busy").textContent = r.percent ? `${ok ? Math.min(100, Math.round(use)) : Math.max(101, Math.round(use))}%` : "None";
-  $("took").textContent = took < .1 ? "under 0.1 ms" : `${took.toFixed(1)} ms`;
+  $("result-code").textContent = `"${r.code}"`;
+  $("score").textContent = ok ? String(r.length) : "0";
+  $("short-id").textContent = r.id ? `${r.id.slice(0, 8)}…${r.id.slice(-6)}` : "not recorded";
   $("load-text").textContent = `${(kN / 10).toFixed(1)} tonnes`;
   // Shown only for a design that passes, as the protocol does.
-  $("design-id").textContent = r.id ?? "No ID yet. That bridge falls.";
+  $("design-id").textContent = r.id ?? "Not recorded. The example above is rejected.";
 }
 function move(x: number, y: number) {
   top = [Math.max(15, Math.min(85, Math.round(x))), Math.max(5, Math.min(45, Math.round(y)))];
-  $("tip").className = "tip done";
   show();
 }
 

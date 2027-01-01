@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <script>/* Links shared before the game moved to /play/. */ if (/^#[cd]=/.test(location.hash)) location.replace("/play/" + location.hash);</script>
-  <title>Strussa: designs that prove themselves</title>
-  <meta name="description" content="An open protocol for designs that carry their own proof. Anyone can check one, on Solana or in a browser, and build on it. Bridges are first.">
+  <title>Strussa: verifiable submissions for Solana apps</title>
+  <meta name="description" content="Open-source tools for Solana apps where people submit work and a program has to check it. Public rules, no judge, and a record anyone can build on.">
   <meta name="theme-color" content="#000000">
   <link rel="canonical" href="https://strussa.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://strussa.vercel.app/">
-  <meta property="og:title" content="Strussa: designs that prove themselves">
-  <meta property="og:description" content="Submit a design with its proof. Public rules check it, and anyone can build on it. Bridges are first.">
+  <meta property="og:title" content="Strussa: verifiable submissions for Solana apps">
+  <meta property="og:description" content="People submit work with a proof. Public rules check it on Solana, and no judge is needed.">
   <meta property="og:image" content="https://strussa.vercel.app/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23888' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -21,58 +21,83 @@
   <a class="skip" href="#why">Skip to content</a>
   <nav class="bar" aria-label="Main" id="top">
     <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26L16 8zM16 8v16"/></svg>Strussa</a>
-    <a class="far" href="#how">How it works</a>
+    <a class="far" href="#why">Why a bridge?</a>
     <a class="far" href="#developers">Developers</a>
+    <a class="far" href="#how">How it works</a>
     <a class="far" href="#status">Status</a>
-    <a class="button small" href="/play/">Play</a>
+    <a class="button small" href="/play/">Try the demo</a>
   </nav>
   <header class="hero">
     <div class="pitch">
-      <h1>Prove a design works. Let&nbsp;anyone build on it.</h1>
-      <p>The open protocol for designs that carry their own proof. Public rules check them, in a browser or on Solana. No judge has to be trusted.</p>
-      <p class="row"><a class="button" href="/play/">Play the bridge challenge</a><a class="button quiet" href="#developers">See the code</a></p>
+      <h1>Verifiable submissions for Solana apps</h1>
+      <p>Your users submit work with a proof. Strussa checks it against public rules, records who made it, and lets anyone build on it. No judge, and no checker to write yourself.</p>
+      <p class="row"><a class="button" href="#developers">See what you can call</a><a class="button quiet" href="/play/">Try the demo app</a></p>
     </div>
     <div class="window">
-      <div class="stage">
-        <svg id="scene" viewBox="-20 -56 140 90" role="group" aria-label="A bridge you can change"></svg>
-        <p class="tip" id="tip">Drag the top joint</p>
+      <div class="editor">
+        <div class="tabs" role="tablist" aria-label="Code examples" id="tabs"></div>
+        <pre id="code" role="tabpanel" tabindex="0"></pre>
       </div>
-      <div class="panel">
-        <p id="verdict" role="status"></p>
-        <ol id="log"></ol>
-        <dl>
-          <div><dt>Beam used</dt><dd id="used"></dd></div>
-          <div><dt>Busiest beam</dt><dd id="busy"></dd></div>
-          <div><dt>Time taken</dt><dd id="took"></dd></div>
-        </dl>
-      </div>
-      <div class="controls">
-        <label for="load">Load</label>
-        <input id="load" type="range" min="2" max="30" value="10" step="1">
-        <output id="load-text" for="load"></output>
-        <button id="reset" type="button">Reset</button>
+      <div class="side">
+        <p class="cap"><b>Example submission</b><span id="tip">Drag the joint. The code changes.</span></p>
+        <svg id="scene" viewBox="-14 -50 128 82" role="group" aria-label="The example submission, a bridge you can change"></svg>
+        <div class="controls">
+          <label for="load">Load</label>
+          <input id="load" type="range" min="2" max="30" value="10" step="1">
+          <output id="load-text" for="load"></output>
+          <button id="reset" type="button">Reset</button>
+        </div>
+        <div class="panel">
+          <p id="verdict" role="status"></p>
+          <dl>
+            <div><dt>result.code</dt><dd id="result-code"></dd></div>
+            <div><dt>result.score</dt><dd id="score"></dd></div>
+            <div><dt>id</dt><dd id="short-id"></dd></div>
+          </dl>
+          <ol id="log" aria-label="Checks, in order"></ol>
+        </div>
       </div>
     </div>
-    <p class="fine under">This is the protocol's own checker, running in your browser. Arrow keys work too.</p>
+    <p class="fine under"><code>check.ts</code> is running in your browser as you drag. The Solana program works on a local network today, and its devnet release is next.</p>
   </header>
 
   <main>
     <section class="band" id="why">
-      <h2>A good design travels as a picture. Its proof and its author get left behind.</h2>
-      <div class="pairs">
-        <article><h3>Contest organisers</h3><p class="was">Check every entry by hand, then defend the result.</p><p class="now">Publish the rules once. Every entry gets the same verdict, and anyone can repeat it.</p></article>
-        <article><h3>Designers and students</h3><p class="was">Share a design, and lose the credit when it is copied.</p><p class="now">Each accepted design records its builder and the design it improved on.</p></article>
-        <article><h3>Developers</h3><p class="was">Cannot rely on a design that was made in someone else's app.</p><p class="now">Read a checked design from Solana, or check it again yourself.</p></article>
+      <h2>Why a bridge? Because anyone can see it fail.</h2>
+      <p class="lead">Strussa is not construction software. It is for any work that is hard to do and easy to check. A bridge is our first example because the answer is plain to see: it holds, or it does not.</p>
+      <div class="table"><table class="types">
+        <thead><tr><th scope="col">What people submit</th><th scope="col">Hard to do</th><th scope="col">Easy to check</th><th scope="col">Where it stands</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Bridges and towers</th><td>Use the least material</td><td>Forces balance, and no beam is over its limit</td><td><b>Working</b></td></tr>
+          <tr><th scope="row">Delivery plans</th><td>Plan the routes</td><td>Goods balance, and no route is over its limit</td><td>Small prototype, planned next</td></tr>
+          <tr><th scope="row">Water systems</th><td>Size the pipes</td><td>Flow balances</td><td>Needs rules for pressure</td></tr>
+          <tr><th scope="row">Power grids</th><td>Plan the lines</td><td>Electricity balances</td><td>Needs rules for voltage</td></tr>
+        </tbody>
+      </table></div>
+      <p class="lead">A new kind of work needs a new checker. Sealed entries, records, history and contests stay the same.</p>
+    </section>
+
+    <section class="band" id="developers">
+      <h2>What you can call</h2>
+      <p class="lead">Three ways in. Use one, or all of them. The library is TypeScript and needs no front-end framework.</p>
+      <div class="pairs api">
+        <article><h3>In your app</h3><p><code>@strussa/core</code></p><p>Tell users a submission will fail before they pay a fee. No wallet needed.</p>
+          <dl><dt>solve()</dt><dd>Works out the proof</dd><dt>check()</dt><dd>Gives the verdict and score</dd><dt>designId()</dt><dd>One ID for one design</dd></dl></article>
+        <article><h3>With our Solana program</h3><p><code>@strussa/client</code></p><p>Run contests and read results without writing a program.</p>
+          <dl><dt>createChallenge()</dt><dd>Set the rules and deadlines</dd><dt>commitEntry()</dt><dd>Seal an entry</dd><dt>raiseStructure()</dt><dd>Reveal, check and record it</dd><dt>getStructures()</dt><dd>Read the leaderboard</dd></dl></article>
+        <article><h3>Inside your own program</h3><p><code>strussa-bridge-check</code></p><p>A Rust checker with no dependencies and no floating point.</p>
+          <dl><dt>check()</dt><dd>The same verdict, on-chain</dd><dt>design_bytes()</dt><dd>The bytes behind the ID</dd></dl></article>
       </div>
+      <p class="fine after">These work in our repository today. They are not on npm or crates.io yet, and will be open source when they are released.</p>
     </section>
 
     <section class="band" id="how">
       <h2>Hard to find. Cheap to check.</h2>
-      <p class="lead">Finding a light bridge that holds takes skill or a lot of searching. Checking one takes a fraction of a second. Strussa leaves the search to people and puts only the check on-chain.</p>
+      <p class="lead">Finding a good answer takes skill, or a lot of computing. Checking one takes a fraction of a second. Strussa leaves the search to people and puts only the check on-chain.</p>
       <ol class="steps">
-        <li><h3>Design</h3><p>Draw it, or let a program search for it. This part happens off-chain and costs nothing.</p></li>
-        <li><h3>Prove</h3><p>The library works out the force in every beam and an order in which the structure can be built. That is the proof.</p></li>
-        <li><h3>Seal and raise</h3><p>In a contest, players publish a hash first and reveal later, so nobody can copy. The program checks size, strength, buckling, balance and rigidity.</p></li>
+        <li><h3>Make</h3><p>A person draws it, or a program searches for it. This part happens off-chain and costs nothing.</p></li>
+        <li><h3>Prove</h3><p>The library works out the numbers that show it is right. For a bridge, that is the force in every beam and an order to build it in.</p></li>
+        <li><h3>Seal and raise</h3><p>In a contest, players publish a hash first and reveal later, so nobody can copy. The program repeats the check and accepts or rejects it.</p></li>
         <li><h3>Build on it</h3><p>The full design, its score, its builder and its parent are stored. The next person can start from there.</p></li>
       </ol>
       <div class="cost">
@@ -95,7 +120,7 @@
         <p>We wrote it four times, in four languages, and ran all of them on the same 1,000 test designs. Every verdict, score and ID matched.</p>
       </div>
       <div class="ticket">
-        <p>The bridge at the top of this page</p>
+        <p>ID of the example at the top of this page</p>
         <code id="design-id"></code>
         <table>
           <thead><tr><th scope="col">Checker</th><th scope="col">Test designs matched</th></tr></thead>
@@ -116,50 +141,12 @@
     </section>
 
     <section class="band" id="uses">
-      <h2>Bridges are the first network. They will not be the last.</h2>
-      <p class="lead">Many useful networks share one rule: whatever arrives at a point must be balanced by what leaves it. A new kind of network needs a new checker. The records, history and contests stay the same.</p>
-      <div class="table"><table class="types">
-        <thead><tr><th scope="col">Network</th><th scope="col">A link is</th><th scope="col">What must balance</th><th scope="col">Where it stands</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Bridges and towers</th><td>A beam</td><td>Force</td><td><b>Working</b></td></tr>
-          <tr><th scope="row">Deliveries</th><td>A route</td><td>Goods</td><td>Small prototype, planned next</td></tr>
-          <tr><th scope="row">Water systems</th><td>A pipe</td><td>Flow</td><td>Needs rules for pressure</td></tr>
-          <tr><th scope="row">Power grids</th><td>A line</td><td>Electricity</td><td>Needs rules for voltage</td></tr>
-        </tbody>
-      </table></div>
+      <h2>Who it is for</h2>
       <div class="pairs">
-        <article><h3>Run a contest</h3><p>Set the supports, the load and the deadline. Anyone will be able to create a challenge without asking us.</p></article>
-        <article><h3>Teach with it</h3><p>Students see which beam failed and why, and one way to fix it, in a browser with no account.</p></article>
-        <article><h3>Make a game of it</h3><p>Use checked designs as pieces of your own world, with credit to the people who built them.</p></article>
+        <article><h3>Contest organisers</h3><p class="was">Check every entry by hand, then defend the result.</p><p class="now">Publish the rules once. Every entry gets the same verdict, and anyone can repeat it.</p></article>
+        <article><h3>Game developers</h3><p class="was">Cannot rely on something made in someone else's app.</p><p class="now">Read a checked design and its builder from Solana, and use it in your own world.</p></article>
+        <article><h3>Teachers and students</h3><p class="was">Share good work, and lose the credit when it is copied.</p><p class="now">Each accepted design records who made it and what it improved on.</p></article>
       </div>
-    </section>
-
-    <section class="band split" id="developers">
-      <div>
-        <h2>Add checked designs to your own app</h2>
-        <p>The library solves and checks a design before anyone pays a fee, and it gives the same verdict as the Solana program. It needs no front-end framework.</p>
-        <ul>
-          <li><b>Browser only.</b> Check designs in an app or a test suite, with no wallet.</li>
-          <li><b>Use our program.</b> Create a challenge and send entries to it. Your app's ID can be stored with each one.</li>
-          <li><b>Build on it.</b> Put the Rust checker in your own program, or read Strussa records.</li>
-        </ul>
-        <p class="fine">The packages are not on npm or crates.io yet. They will be open source when they are released.</p>
-      </div>
-      <pre tabindex="0" aria-label="Example code"><code>import {
-  canonicalize, check, findBuildOrder, solve,
-} from "@strussa/core";
-
-const { points, links } =
-  canonicalize(drawing.points, drawing.links);
-
-const forces = solve(challenge, points, links);
-const order = findBuildOrder(points, links);
-
-if (forces &amp;&amp; order) {
-  const { code, score } =
-    check(challenge, points, links, forces, order);
-  // code: "OK", score: 24660 (millimetres)
-}</code></pre>
     </section>
 
     <section class="band" id="status">
@@ -179,14 +166,14 @@ if (forces &amp;&amp; order) {
     </section>
 
     <section class="band last">
-      <h2>Build one that holds</h2>
-      <p>It starts with a small footbridge. There is nothing to install and no account.</p>
-      <p><a class="button" href="/play/">Play the bridge challenge</a></p>
+      <h2>Let the rules be the judge</h2>
+      <p>See the whole thing working in the demo app. There is nothing to install and no account.</p>
+      <p><a class="button" href="/play/">Try the demo app</a></p>
     </section>
   </main>
   <footer>
     <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26L16 8zM16 8v16"/></svg>Strussa</p>
-    <p><a href="#how">How it works</a><a href="#developers">Developers</a><a href="#status">Status</a><a href="/play/">Play</a></p>
+    <p><a href="#how">How it works</a><a href="#developers">Developers</a><a href="#status">Status</a><a href="/play/">Demo app</a></p>
     <p class="fine">Strussa uses simplified models. A design that passes is not safe to build.</p>
   </footer>
   <script type="module" src="/src/landing.ts"></script>
