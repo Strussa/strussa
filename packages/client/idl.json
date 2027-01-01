@@ -1,0 +1,1098 @@
+{
+  "address": "Bdtuj5wzCy7iUAaHfFFgs5SEqkfFpGhWnBPTGQdhgENn",
+  "metadata": {
+    "name": "strussa",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Strussa: sealed design entries, checked on-chain and recorded with their history"
+  },
+  "instructions": [
+    {
+      "name": "claim_credits",
+      "docs": [
+        "Once per player and challenge."
+      ],
+      "discriminator": [
+        59,
+        155,
+        199,
+        77,
+        139,
+        69,
+        200,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "challenge"
+        },
+        {
+          "name": "credits",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  101,
+                  100,
+                  105,
+                  116,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "challenge"
+              },
+              {
+                "kind": "account",
+                "path": "player"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_challenge",
+      "docs": [
+        "Anyone may close a challenge once reveals are over. The result was already final."
+      ],
+      "discriminator": [
+        29,
+        156,
+        109,
+        17,
+        41,
+        99,
+        71,
+        236
+      ],
+      "accounts": [
+        {
+          "name": "challenge",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "commit_entry",
+      "docs": [
+        "Spends one credit to record a seal. See `proof::seal`."
+      ],
+      "discriminator": [
+        68,
+        183,
+        159,
+        177,
+        38,
+        38,
+        9,
+        49
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "challenge",
+          "writable": true
+        },
+        {
+          "name": "credits",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  101,
+                  100,
+                  105,
+                  116,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "challenge"
+              },
+              {
+                "kind": "account",
+                "path": "player"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "seal",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_challenge",
+      "discriminator": [
+        170,
+        244,
+        47,
+        1,
+        1,
+        15,
+        173,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network_type"
+        },
+        {
+          "name": "challenge",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u32"
+        },
+        {
+          "name": "rules",
+          "type": {
+            "defined": {
+              "name": "Rules"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_network_type",
+      "discriminator": [
+        127,
+        32,
+        219,
+        197,
+        186,
+        200,
+        49,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "network_type",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u8"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "initialize",
+      "docs": [
+        "Only the key that can upgrade the program may call this, so nobody else can claim it first."
+      ],
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "program",
+          "address": "Bdtuj5wzCy7iUAaHfFFgs5SEqkfFpGhWnBPTGQdhgENn"
+        },
+        {
+          "name": "program_data"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "raise_structure",
+      "docs": [
+        "Reveals a sealed design, checks it, and records it for good. Fails, leaving the entry as it was, if the design does not pass."
+      ],
+      "discriminator": [
+        245,
+        208,
+        239,
+        123,
+        202,
+        109,
+        255,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "challenge",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true
+        },
+        {
+          "name": "structure",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  114,
+                  117,
+                  99,
+                  116,
+                  117,
+                  114,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "parent",
+          "docs": [
+            "The structure this design improves on, if any."
+          ],
+          "optional": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proof",
+          "type": "bytes"
+        },
+        {
+          "name": "secret",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "reclaim_entry",
+      "docs": [
+        "Returns the deposit on an entry that was never raised, after reveals are over."
+      ],
+      "discriminator": [
+        97,
+        21,
+        99,
+        69,
+        3,
+        149,
+        247,
+        139
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "challenge",
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Challenge",
+      "discriminator": [
+        119,
+        250,
+        161,
+        121,
+        119,
+        81,
+        22,
+        208
+      ]
+    },
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Credits",
+      "discriminator": [
+        167,
+        92,
+        156,
+        89,
+        224,
+        222,
+        250,
+        237
+      ]
+    },
+    {
+      "name": "Entry",
+      "discriminator": [
+        63,
+        18,
+        152,
+        113,
+        215,
+        246,
+        221,
+        250
+      ]
+    },
+    {
+      "name": "NetworkType",
+      "discriminator": [
+        104,
+        34,
+        79,
+        252,
+        75,
+        172,
+        63,
+        144
+      ]
+    },
+    {
+      "name": "Structure",
+      "discriminator": [
+        111,
+        163,
+        164,
+        63,
+        27,
+        103,
+        10,
+        229
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ChallengeClosed",
+      "discriminator": [
+        228,
+        8,
+        12,
+        154,
+        182,
+        5,
+        139,
+        91
+      ]
+    },
+    {
+      "name": "StructureRaised",
+      "discriminator": [
+        246,
+        71,
+        58,
+        53,
+        120,
+        111,
+        63,
+        52
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotAuthority",
+      "msg": "Only the Strussa authority can do this"
+    },
+    {
+      "code": 6001,
+      "name": "TypeNotOpen",
+      "msg": "This network type is closed or has no checker"
+    },
+    {
+      "code": 6002,
+      "name": "BadChallenge",
+      "msg": "The challenge is not valid"
+    },
+    {
+      "code": 6003,
+      "name": "EntriesClosed",
+      "msg": "Entries for this challenge are closed"
+    },
+    {
+      "code": 6004,
+      "name": "NotRevealTime",
+      "msg": "Designs can only be revealed after entries close and before the reveal deadline"
+    },
+    {
+      "code": 6005,
+      "name": "StillRunning",
+      "msg": "This can only be done after the reveal deadline"
+    },
+    {
+      "code": 6006,
+      "name": "AlreadyClosed",
+      "msg": "The challenge is already closed"
+    },
+    {
+      "code": 6007,
+      "name": "NoCredits",
+      "msg": "No credits left for this challenge"
+    },
+    {
+      "code": 6008,
+      "name": "WrongSeal",
+      "msg": "The design, proof or secret does not match the sealed entry"
+    },
+    {
+      "code": 6009,
+      "name": "Malformed",
+      "msg": "The design and proof cannot be read"
+    },
+    {
+      "code": 6010,
+      "name": "BadParent",
+      "msg": "The parent is the same design, or a different network type"
+    },
+    {
+      "code": 6011,
+      "name": "Size",
+      "msg": "SIZE: too many or too few points or links"
+    },
+    {
+      "code": 6012,
+      "name": "Range",
+      "msg": "RANGE: a point is outside the allowed area"
+    },
+    {
+      "code": 6013,
+      "name": "NotCanonical",
+      "msg": "NOT_CANONICAL: points or links are out of order or repeated"
+    },
+    {
+      "code": 6014,
+      "name": "MissingPoint",
+      "msg": "MISSING_POINT: a support or load has no point"
+    },
+    {
+      "code": 6015,
+      "name": "MissingLink",
+      "msg": "MISSING_LINK: a required link is missing"
+    },
+    {
+      "code": 6016,
+      "name": "Forces",
+      "msg": "FORCES: a force is missing or too large"
+    },
+    {
+      "code": 6017,
+      "name": "Strength",
+      "msg": "STRENGTH: a link carries too much"
+    },
+    {
+      "code": 6018,
+      "name": "Buckling",
+      "msg": "BUCKLING: a squeezed link is too long for its load"
+    },
+    {
+      "code": 6019,
+      "name": "Balance",
+      "msg": "BALANCE: forces at a point do not balance"
+    },
+    {
+      "code": 6020,
+      "name": "Rigidity",
+      "msg": "RIGIDITY: the build order does not reach every point"
+    }
+  ],
+  "types": [
+    {
+      "name": "Challenge",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u32"
+          },
+          {
+            "name": "closed",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "entries",
+            "docs": [
+              "Entries sealed so far. Each entry keeps its place in this count, which breaks ties."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "structures",
+            "type": "u32"
+          },
+          {
+            "name": "best_score",
+            "docs": [
+              "Lowest total length in millimetres, and the structure that has it."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "best_sequence",
+            "type": "u32"
+          },
+          {
+            "name": "best",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "rules",
+            "type": {
+              "defined": {
+                "name": "Rules"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChallengeClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "challenge",
+            "type": "pubkey"
+          },
+          {
+            "name": "best",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "best_score",
+            "type": "u32"
+          },
+          {
+            "name": "structures",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "May add network types and challenges. Cannot touch entries, credits or structures."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Credits",
+      "docs": [
+        "Free, and belongs to one player in one challenge. There is no instruction that moves credits."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "challenge",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "left",
+            "type": "u16"
+          },
+          {
+            "name": "used",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entry",
+      "docs": [
+        "A sealed entry. Closed when its design is raised, so it cannot be used twice."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "challenge",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "seal",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "sequence",
+            "type": "u32"
+          },
+          {
+            "name": "index",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Load",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "at",
+            "type": {
+              "array": [
+                "i16",
+                2
+              ]
+            }
+          },
+          {
+            "name": "force",
+            "docs": [
+              "Newtons. Down is negative."
+            ],
+            "type": {
+              "array": [
+                "i32",
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "NetworkType",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u8"
+          },
+          {
+            "name": "open",
+            "type": "bool"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rules",
+      "docs": [
+        "The rules of one challenge. Fixed once created."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "network_type",
+            "type": "u8"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "supports",
+            "type": {
+              "vec": {
+                "array": [
+                  "i16",
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "name": "loads",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "Load"
+                }
+              }
+            }
+          },
+          {
+            "name": "required_links",
+            "docs": [
+              "x1, y1, x2, y2"
+            ],
+            "type": {
+              "vec": {
+                "array": [
+                  "i16",
+                  4
+                ]
+              }
+            }
+          },
+          {
+            "name": "commit_until",
+            "docs": [
+              "Sealed entries are accepted before this time, in Unix seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "reveal_until",
+            "docs": [
+              "Designs are revealed from `commit_until` until this time."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "credits_per_player",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Structure",
+      "docs": [
+        "A design that passed. Nothing in the program can change or delete it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "challenge",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "design_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "parent",
+            "docs": [
+              "Design ID of the structure this one improved on."
+            ],
+            "type": {
+              "option": {
+                "array": [
+                  "u8",
+                  32
+                ]
+              }
+            }
+          },
+          {
+            "name": "score",
+            "docs": [
+              "Total link length in millimetres."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "sequence",
+            "type": "u32"
+          },
+          {
+            "name": "raised_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "design",
+            "docs": [
+              "The design's bytes from docs/PROTOCOL.md without the 17-byte prefix."
+            ],
+            "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StructureRaised",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "challenge",
+            "type": "pubkey"
+          },
+          {
+            "name": "structure",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "design_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "parent",
+            "type": {
+              "option": {
+                "array": [
+                  "u8",
+                  32
+                ]
+              }
+            }
+          },
+          {
+            "name": "score",
+            "type": "u32"
+          }
+        ]
+      }
+    }
+  ]
+}
