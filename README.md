@@ -12,7 +12,7 @@ The bridge checker exists in Python (reference), TypeScript, Rust and Solidity. 
 ```
 npm ci              # once
 npm test            # TypeScript, needs Node 24
-npm run dev         # bridge studio
+npm run dev         # bridge studio, live at https://strussa.vercel.app
 npm run test:studio # studio in a real browser
 npm run test:reference  # Python
 npm run test:rust   # needs Rust
