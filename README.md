@@ -23,3 +23,6 @@ npm run test:evm    # Solidity in a local EVM
 ```
 
 Start with `CLAUDE.md`, then `docs/BUILD_PLAN.md`. The rules are in `docs/PROTOCOL.md`.
+
+## Licence
+Apache-2.0. See `LICENSE`.

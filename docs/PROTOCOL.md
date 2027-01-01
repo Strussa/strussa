@@ -68,4 +68,4 @@ A contest has two phases. Players first publish a seal, which hides the design. 
 - [ ] How to prove the same author across Solana and EVM wallets
 - [ ] Delivery network byte format, signs and scoring
 - [ ] Who may approve new network types
-- [ ] Final licence (Apache-2.0 is suggested)
+- [x] Final licence: Apache-2.0

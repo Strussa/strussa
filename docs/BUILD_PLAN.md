@@ -64,7 +64,8 @@ Done when: 1,000 vectors match on a local validator, and a player can commit, re
 Done when: deliveries use the same record and history system as bridges.
 
 ## Task 6: StrussaKit and contest entry (by 21 March)
-- [ ] Choose the licence, add it and make the repository public. **Ask the owner first: this cannot be undone**
+- [x] Choose the licence and add it: Apache-2.0, confirmed by the owner on 1 January 2027
+- [ ] Make the repository public. **Ask the owner first: this cannot be undone**
 - [ ] Publish the core package and program client on npm, and the Rust checker on crates.io
 - [ ] Test the library and studio in current Chrome, Safari and Firefox, and with two real Solana wallets
 - [ ] Build the `check_load` example, which with the shared bridge makes two example apps
