@@ -54,7 +54,8 @@ const find = async (...seeds: (string | Uint8Array | Address)[]) =>
 const int = (v: number, size: number) => new Writer().int(v, size).done();
 export const configAddress = () => find("config");
 export const typeAddress = (id: number) => find("type", int(id, 1));
-export const challengeAddress = (id: number) => find("challenge", int(id, 4));
+/** Each creator numbers their own challenges. */
+export const challengeAddress = (creator: Address, id: number) => find("challenge", creator, int(id, 4));
 export const creditsAddress = (challenge: Address, player: Address) => find("credits", challenge, player);
 export const entryAddress = (challenge: Address, player: Address, index: number) => find("entry", challenge, player, int(index, 2));
 export const structureAddress = (entry: Address) => find("structure", entry);
@@ -74,22 +75,25 @@ export async function initialize(authority: Address) {
 }
 export const createNetworkType = async (authority: Address, name: string) =>
   make(start("create_network_type").int(BRIDGE, 1).text(name), [[authority, WRITABLE_SIGNER], [await configAddress(), READONLY], [await typeAddress(BRIDGE), WRITABLE], [SYSTEM, READONLY]]);
-export async function createChallenge(authority: Address, id: number, { name, statics, commitUntil, revealUntil, creditsPerPlayer }: Rules) {
+/** Anyone may create one. The reveal deadline can be at most 366 days away. */
+export async function createChallenge(creator: Address, id: number, { name, statics, commitUntil, revealUntil, creditsPerPlayer }: Rules) {
   const w = start("create_challenge").int(id, 4).int(BRIDGE, 1).text(name);
   w.list(statics.supports, (p) => p.forEach((v) => w.int(v, 2)));
   w.list(statics.loads, ([x, y, fx, fy]) => w.int(x, 2).int(y, 2).int(fx, 4).int(fy, 4));
   w.list(statics.required_links, (l) => l.forEach((v) => w.int(v, 2)));
   w.int(commitUntil, 8).int(revealUntil, 8).int(creditsPerPlayer, 2);
-  return make(w, [[authority, WRITABLE_SIGNER], [await configAddress(), READONLY], [await typeAddress(BRIDGE), READONLY], [await challengeAddress(id), WRITABLE], [SYSTEM, READONLY]]);
+  return make(w, [[creator, WRITABLE_SIGNER], [await typeAddress(BRIDGE), READONLY], [await challengeAddress(creator, id), WRITABLE], [SYSTEM, READONLY]]);
 }
 export const claimCredits = async (player: Address, challenge: Address) =>
   make(start("claim_credits"), [[player, WRITABLE_SIGNER], [challenge, READONLY], [await creditsAddress(challenge, player), WRITABLE], [SYSTEM, READONLY]]);
 /** `index` is how many credits the player has used in this challenge. */
 export const commitEntry = async (player: Address, challenge: Address, index: number, sealed: Uint8Array) =>
   make(start("commit_entry").raw(sealed), [[player, WRITABLE_SIGNER], [challenge, WRITABLE], [await creditsAddress(challenge, player), WRITABLE], [await entryAddress(challenge, player, index), WRITABLE], [SYSTEM, READONLY]]);
-export async function raiseStructure(player: Address, challenge: Address, index: number, proof: Uint8Array, secret: Uint8Array, parent?: Address | null) {
+/** `parent` is the structure this one improves on. `project` is your app's own address, so that entries sent through it can be counted. */
+export async function raiseStructure(player: Address, challenge: Address, index: number, proof: Uint8Array, secret: Uint8Array, { parent, project }: { parent?: Address | null; project?: Address | null } = {}) {
   const entry = await entryAddress(challenge, player, index);
-  return make(start("raise_structure").int(proof.length, 4).raw(proof).raw(secret),
+  const w = start("raise_structure").int(proof.length, 4).raw(proof).raw(secret).int(project ? 1 : 0, 1);
+  return make(project ? w.address(project) : w,
     [[player, WRITABLE_SIGNER], [challenge, WRITABLE], [entry, WRITABLE], [await structureAddress(entry), WRITABLE], [parent ?? PROGRAM, READONLY], [SYSTEM, READONLY]]);   // the program's own address means "none"
 }
 export const closeChallenge = async (challenge: Address) => make(start("close_challenge"), [[challenge, WRITABLE]]);
@@ -109,12 +113,17 @@ async function load(rpc: Rpc, at: Address): Promise<Uint8Array | null> {
   return value && value.owner === PROGRAM ? unbase64(value.data[0]) : null;
 }
 
-export type OnchainChallenge = Rules & { address: Address; id: number; closed: boolean; entries: number; structures: number; bestScore: number; best: Address | null };
-export async function getChallenge(rpc: Rpc, id: number): Promise<OnchainChallenge | null> {
-  const at = await challengeAddress(id), data = await load(rpc, at);
+export type OnchainChallenge = Rules & { address: Address; creator: Address; id: number; closed: boolean; entries: number; structures: number; bestScore: number; best: Address | null };
+/** The key that set the program up. Challenges it creates are the official ones. Null if the program is not set up. */
+export async function getAuthority(rpc: Rpc): Promise<Address | null> {
+  const data = await load(rpc, await configAddress());
+  return data && open("Config", data).address();
+}
+export async function getChallenge(rpc: Rpc, creator: Address, id: number): Promise<OnchainChallenge | null> {
+  const at = await challengeAddress(creator, id), data = await load(rpc, at);
   if (!data) return null;
   const r = open("Challenge", data);
-  const head = { address: at, id: r.uint(4), closed: !!r.uint(1), bump: r.uint(1), entries: r.uint(4), structures: r.uint(4), bestScore: r.uint(4), sequence: r.uint(4), best: r.option(() => r.address()) };
+  const head = { address: at, creator: r.address(), id: r.uint(4), closed: !!r.uint(1), bump: r.uint(1), entries: r.uint(4), structures: r.uint(4), bestScore: r.uint(4), sequence: r.uint(4), best: r.option(() => r.address()) };
   r.uint(1);                                                         // network type
   const name = r.text(), pair = (): Point => [r.sint(2), r.sint(2)];
   const supports = r.list(pair), loads = r.list((): Statics["loads"][0] => [r.sint(2), r.sint(2), r.sint(4), r.sint(4)]), required_links = r.list((): Statics["required_links"][0] => [...pair(), ...pair()]);
@@ -134,10 +143,10 @@ export async function getSeal(rpc: Rpc, challenge: Address, player: Address, ind
   return data && hex(open("Entry", data).raw(96).slice(64));
 }
 
-export type Structure = { address: Address; challenge: Address; player: Address; designId: string; parent: string | null; score: number; sequence: number; raisedAt: number; points: Point[]; links: Link[] };
+export type Structure = { address: Address; challenge: Address; player: Address; designId: string; parent: string | null; project: Address | null; score: number; sequence: number; raisedAt: number; points: Point[]; links: Link[] };
 export function decodeStructure(at: Address, data: Uint8Array): Structure {
   const r = open("Structure", data);
-  const s = { address: at, challenge: r.address(), player: r.address(), designId: hex(r.raw(32)), parent: r.option(() => hex(r.raw(32))), score: r.uint(4), sequence: r.uint(4), raisedAt: r.sint(8) };
+  const s = { address: at, challenge: r.address(), player: r.address(), designId: hex(r.raw(32)), parent: r.option(() => hex(r.raw(32))), project: r.option(() => r.address()), score: r.uint(4), sequence: r.uint(4), raisedAt: r.sint(8) };
   r.uint(1);
   return { ...s, ...decodeDesign(r.raw(r.uint(4))) };
 }

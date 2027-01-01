@@ -27,11 +27,12 @@ pub mod strussa {
         Ok(())
     }
 
+    /// Anyone may run a challenge. Each creator has their own numbers, so nobody can take or imitate another's.
     pub fn create_challenge(ctx: Context<CreateChallenge>, id: u32, rules: Rules) -> Result<()> {
         require!(ctx.accounts.network_type.open, StrussaError::TypeNotOpen);
         require!(valid(&rules, Clock::get()?.unix_timestamp), StrussaError::BadChallenge);
         ctx.accounts.challenge.set_inner(Challenge {
-            id, closed: false, bump: ctx.bumps.challenge, entries: 0, structures: 0, best_score: 0, best_sequence: 0, best: None, rules,
+            creator: ctx.accounts.creator.key(), id, closed: false, bump: ctx.bumps.challenge, entries: 0, structures: 0, best_score: 0, best_sequence: 0, best: None, rules,
         });
         Ok(())
     }
@@ -61,7 +62,8 @@ pub mod strussa {
     }
 
     /// Reveals a sealed design, checks it, and records it for good. Fails, leaving the entry as it was, if the design does not pass.
-    pub fn raise_structure(ctx: Context<RaiseStructure>, proof: Vec<u8>, secret: [u8; 32]) -> Result<()> {
+    /// `project` is the address of the app that sent the player here. It is the app's own claim and is not checked.
+    pub fn raise_structure(ctx: Context<RaiseStructure>, proof: Vec<u8>, secret: [u8; 32], project: Option<Pubkey>) -> Result<()> {
         let now = Clock::get()?.unix_timestamp;
         let (player, challenge_key) = (ctx.accounts.player.key(), ctx.accounts.challenge.key());
         let (challenge, entry) = (&mut ctx.accounts.challenge, &ctx.accounts.entry);
@@ -78,14 +80,14 @@ pub mod strussa {
 
         let (score, sequence, structure) = (passed.score, entry.sequence, ctx.accounts.structure.key());
         ctx.accounts.structure.set_inner(Structure {
-            challenge: challenge_key, player, design_id: passed.design_id, parent, score, sequence, raised_at: now, bump: ctx.bumps.structure, design: passed.design.to_vec(),
+            challenge: challenge_key, player, design_id: passed.design_id, parent, project, score, sequence, raised_at: now, bump: ctx.bumps.structure, design: passed.design.to_vec(),
         });
         challenge.structures = challenge.structures.checked_add(1).ok_or(StrussaError::NotRevealTime)?;
         // Lower is better. A tie goes to whoever sealed first, whatever order they reveal in.
         if challenge.best.is_none() || (score, sequence) < (challenge.best_score, challenge.best_sequence) {
             (challenge.best_score, challenge.best_sequence, challenge.best) = (score, sequence, Some(structure));
         }
-        emit!(StructureRaised { challenge: challenge_key, structure, player, design_id: passed.design_id, parent, score });
+        emit!(StructureRaised { challenge: challenge_key, structure, player, design_id: passed.design_id, parent, project, score });
         Ok(())
     }
 
@@ -106,6 +108,9 @@ pub mod strussa {
     }
 }
 
+/// Deposits on unrevealed entries come back after the reveal deadline, so a creator cannot put that off for ever.
+const LONGEST: i64 = 366 * 86_400;
+
 fn valid(r: &Rules, now: i64) -> bool {
     let place = |p: &[i16]| p.iter().all(|v| (-1000..=1000).contains(v));
     let count = |n: usize, least: usize| (least..=MAX_PARTS).contains(&n);
@@ -115,7 +120,7 @@ fn valid(r: &Rules, now: i64) -> bool {
         && (1..r.supports.len()).all(|i| !r.supports[..i].contains(&r.supports[i]))
         && r.loads.iter().all(|l| place(&l.at) && l.force != [0, 0] && l.force.iter().all(|f| f.unsigned_abs() <= 1_000_000_000) && !r.supports.contains(&l.at))
         && r.required_links.iter().all(|l| place(l) && l[..2] != l[2..])
-        && now < r.commit_until && r.commit_until < r.reveal_until
+        && now < r.commit_until && r.commit_until < r.reveal_until && r.reveal_until <= now + LONGEST
         && r.credits_per_player > 0
 }
 
@@ -148,12 +153,10 @@ pub struct CreateNetworkType<'info> {
 #[instruction(id: u32, rules: Rules)]
 pub struct CreateChallenge<'info> {
     #[account(mut)]
-    pub authority: Signer<'info>,
-    #[account(seeds = [b"config"], bump = config.bump, has_one = authority @ StrussaError::NotAuthority)]
-    pub config: Account<'info, Config>,
+    pub creator: Signer<'info>,
     #[account(seeds = [b"type", &[rules.network_type][..]], bump = network_type.bump)]
     pub network_type: Account<'info, NetworkType>,
-    #[account(init, payer = authority, space = 8 + Challenge::INIT_SPACE, seeds = [b"challenge", &id.to_le_bytes()[..]], bump)]
+    #[account(init, payer = creator, space = 8 + Challenge::INIT_SPACE, seeds = [b"challenge", creator.key().as_ref(), &id.to_le_bytes()[..]], bump)]
     pub challenge: Box<Account<'info, Challenge>>,
     pub system_program: Program<'info, System>,
 }
@@ -162,7 +165,7 @@ pub struct CreateChallenge<'info> {
 pub struct ClaimCredits<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
-    #[account(seeds = [b"challenge", &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
+    #[account(seeds = [b"challenge", challenge.creator.as_ref(), &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
     pub challenge: Box<Account<'info, Challenge>>,
     #[account(init, payer = player, space = 8 + Credits::INIT_SPACE, seeds = [b"credits", challenge.key().as_ref(), player.key().as_ref()], bump)]
     pub credits: Account<'info, Credits>,
@@ -173,7 +176,7 @@ pub struct ClaimCredits<'info> {
 pub struct CommitEntry<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
-    #[account(mut, seeds = [b"challenge", &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
+    #[account(mut, seeds = [b"challenge", challenge.creator.as_ref(), &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
     pub challenge: Box<Account<'info, Challenge>>,
     #[account(mut, seeds = [b"credits", challenge.key().as_ref(), player.key().as_ref()], bump = credits.bump)]
     pub credits: Account<'info, Credits>,
@@ -186,7 +189,7 @@ pub struct CommitEntry<'info> {
 pub struct RaiseStructure<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
-    #[account(mut, seeds = [b"challenge", &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
+    #[account(mut, seeds = [b"challenge", challenge.creator.as_ref(), &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
     pub challenge: Box<Account<'info, Challenge>>,
     #[account(mut, close = player, has_one = player, has_one = challenge,
         seeds = [b"entry", challenge.key().as_ref(), player.key().as_ref(), &entry.index.to_le_bytes()[..]], bump = entry.bump)]
@@ -200,7 +203,7 @@ pub struct RaiseStructure<'info> {
 
 #[derive(Accounts)]
 pub struct CloseChallenge<'info> {
-    #[account(mut, seeds = [b"challenge", &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
+    #[account(mut, seeds = [b"challenge", challenge.creator.as_ref(), &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
     pub challenge: Box<Account<'info, Challenge>>,
 }
 
@@ -208,7 +211,7 @@ pub struct CloseChallenge<'info> {
 pub struct ReclaimEntry<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
-    #[account(seeds = [b"challenge", &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
+    #[account(seeds = [b"challenge", challenge.creator.as_ref(), &challenge.id.to_le_bytes()[..]], bump = challenge.bump)]
     pub challenge: Box<Account<'info, Challenge>>,
     #[account(mut, close = player, has_one = player, has_one = challenge,
         seeds = [b"entry", challenge.key().as_ref(), player.key().as_ref(), &entry.index.to_le_bytes()[..]], bump = entry.bump)]

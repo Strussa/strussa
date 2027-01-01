@@ -165,6 +165,9 @@
     },
     {
       "name": "create_challenge",
+      "docs": [
+        "Anyone may run a challenge. Each creator has their own numbers, so nobody can take or imitate another's."
+      ],
       "discriminator": [
         170,
         244,
@@ -177,30 +180,9 @@
       ],
       "accounts": [
         {
-          "name": "authority",
+          "name": "creator",
           "writable": true,
-          "signer": true,
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
+          "signer": true
         },
         {
           "name": "network_type"
@@ -345,7 +327,8 @@
     {
       "name": "raise_structure",
       "docs": [
-        "Reveals a sealed design, checks it, and records it for good. Fails, leaving the entry as it was, if the design does not pass."
+        "Reveals a sealed design, checks it, and records it for good. Fails, leaving the entry as it was, if the design does not pass.",
+        "`project` is the address of the app that sent the player here. It is the app's own claim and is not checked."
       ],
       "discriminator": [
         245,
@@ -427,6 +410,12 @@
               "u8",
               32
             ]
+          }
+        },
+        {
+          "name": "project",
+          "type": {
+            "option": "pubkey"
           }
         }
       ]
@@ -691,7 +680,14 @@
         "kind": "struct",
         "fields": [
           {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
             "name": "id",
+            "docs": [
+              "Chosen by the creator, and unique among their own challenges."
+            ],
             "type": "u32"
           },
           {
@@ -775,7 +771,7 @@
           {
             "name": "authority",
             "docs": [
-              "May add network types and challenges. Cannot touch entries, credits or structures."
+              "May add network types. Cannot touch challenges, entries, credits or structures. Official challenges are the ones this key created."
             ],
             "type": "pubkey"
           },
@@ -1022,6 +1018,15 @@
             }
           },
           {
+            "name": "project",
+            "docs": [
+              "The app the entry came through, if it said so. Not verified."
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
             "name": "score",
             "docs": [
               "Total link length in millimetres."
@@ -1085,6 +1090,12 @@
                   32
                 ]
               }
+            }
+          },
+          {
+            "name": "project",
+            "type": {
+              "option": "pubkey"
             }
           },
           {

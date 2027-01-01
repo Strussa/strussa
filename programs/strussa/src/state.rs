@@ -11,7 +11,7 @@ pub const STORED_DESIGN: usize = DESIGN_BYTES - 17;
 #[account]
 #[derive(InitSpace)]
 pub struct Config {
-    /// May add network types and challenges. Cannot touch entries, credits or structures.
+    /// May add network types. Cannot touch challenges, entries, credits or structures. Official challenges are the ones this key created.
     pub authority: Pubkey,
     pub bump: u8,
 }
@@ -56,6 +56,8 @@ pub struct Rules {
 #[account]
 #[derive(InitSpace)]
 pub struct Challenge {
+    pub creator: Pubkey,
+    /// Chosen by the creator, and unique among their own challenges.
     pub id: u32,
     pub closed: bool,
     pub bump: u8,
@@ -101,6 +103,8 @@ pub struct Structure {
     pub design_id: [u8; 32],
     /// Design ID of the structure this one improved on.
     pub parent: Option<[u8; 32]>,
+    /// The app the entry came through, if it said so. Not verified.
+    pub project: Option<Pubkey>,
     /// Total link length in millimetres.
     pub score: u32,
     pub sequence: u32,
@@ -118,6 +122,7 @@ pub struct StructureRaised {
     pub player: Pubkey,
     pub design_id: [u8; 32],
     pub parent: Option<[u8; 32]>,
+    pub project: Option<Pubkey>,
     pub score: u32,
 }
 

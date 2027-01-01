@@ -21,7 +21,7 @@ test("1,000 vectors on a local validator", { timeout: 300_000 }, async () => {
 
     const now = await clock(rpc), rules = { name: "Vectors", statics: V[0].challenge, commitUntil: now + 35, revealUntil: now + 3600, creditsPerPlayer: 100 };
     await run(rpc, admin, [await createChallenge(admin.address, 1, rules)]);
-    const open = (await getChallenge(rpc, 1))!;
+    const open = (await getChallenge(rpc, admin.address, 1))!;
     assert.deepEqual({ ...open.statics }, V[0].challenge);
 
     const players = await Promise.all(Array.from({ length: PLAYERS }, async () => { const p = await generateKeyPairSigner(); await fund(rpc, p); return p; }));
@@ -33,13 +33,13 @@ test("1,000 vectors on a local validator", { timeout: 300_000 }, async () => {
         await run(rpc, p, await Promise.all(mine.slice(i, i + BATCH).map(async (j) => commitEntry(p.address, open.address, j.index, await seal(p.address, open.address, j.proof, j.secret)))));
       }
     }));
-    assert.equal((await getChallenge(rpc, 1))!.entries, 998);
+    assert.equal((await getChallenge(rpc, admin.address, 1))!.entries, 998);
     assert.deepEqual(await getCredits(rpc, open.address, players[0].address), { left: 50, used: 50 });
     await until(rpc, rules.commitUntil);
 
     await Promise.all(players.map(async (p) => {
       for (const { v, proof, secret, index } of jobs.filter((j) => j.player === p)) {
-        const code = await run(rpc, p, [await raiseStructure(p.address, open.address, index, proof, secret)], true).then(() => "OK", (e) => { if (e instanceof ProgramError) return e.code; throw e; });
+        const code = await run(rpc, p, [await raiseStructure(p.address, open.address, index, proof, secret, { project: admin.address })], true).then(() => "OK", (e) => { if (e instanceof ProgramError) return e.code; throw e; });
         assert.equal(code.toUpperCase(), v.expect.code.replace("_", ""), v.name);
       }
     }));
@@ -48,9 +48,9 @@ test("1,000 vectors on a local validator", { timeout: 300_000 }, async () => {
     assert.equal(board.length, passed.length);
     for (const { v, player, index } of passed) {
       const at = await structureAddress(await entryAddress(open.address, player.address, index)), s = board.find((b) => b.address === at)!;
-      assert.deepEqual([s.score, s.designId, s.points, s.links, s.player], [v.expect.score_mm, v.expect.design_id, v.points, v.links, player.address], v.name);
+      assert.deepEqual([s.score, s.designId, s.points, s.links, s.player, s.project], [v.expect.score_mm, v.expect.design_id, v.points, v.links, player.address, admin.address], v.name);
     }
-    const end = (await getChallenge(rpc, 1))!;
+    const end = (await getChallenge(rpc, admin.address, 1))!;
     assert.deepEqual([end.best, end.bestScore], [board[0].address, board[0].score]);
     const failed = jobs.find((j) => j.v.expect.code !== "OK")!;
     assert.ok(await getSeal(rpc, open.address, failed.player.address, failed.index), "a failed design leaves its entry in place");

@@ -30,8 +30,8 @@ Measured 1 January 2027 in LiteSVM, a local copy of Solana's virtual machine. Re
 
 | Reveal | Compute units | Transaction bytes |
 | --- | --- | --- |
-| Costliest of the 272 passing vectors | 40,833 | not recorded |
-| 60 links, naming a parent | **78,325** | **1,009** |
+| Costliest of the 272 passing vectors | 40,816 | not recorded |
+| 60 links, naming a parent and a project | **78,690** | **1,042** |
 
 Both fit the older 1,232-byte limit and the default 200,000 units. On a real local validator, 998 vectors gave the expected verdict, score and design ID. The client refuses the other two, because they cannot be written as a proof.
 

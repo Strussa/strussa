@@ -18,7 +18,7 @@ const bridge = (height: number) => {
 async function round(id: number, sealing: number, statics = RIVER.challenge) {
   const now = await clock(net.rpc), rules = { name: `Round ${id}`, statics, commitUntil: now + sealing, revealUntil: now + 7200, creditsPerPlayer: 2 };
   await run(net.rpc, net.admin, [await createChallenge(net.admin.address, id, rules)]);
-  return (await getChallenge(net.rpc, id))!;
+  return (await getChallenge(net.rpc, net.admin.address, id))!;
 }
 
 test("seal, back up, reveal, and appear on the leaderboard", async ({ page }) => {
@@ -33,6 +33,10 @@ test("seal, back up, reveal, and appear on the leaderboard", async ({ page }) =>
   const second = await round(2, 35);
   // Newer, but with a heavier load than the level on screen. The studio must not offer it.
   await round(3, 3600, { ...RIVER.challenge, loads: [[50, 0, 0, -20_000]] });
+
+  // A stranger's challenge with the same rules. It is real, but it is not an official round.
+  const end = await clock(rpc) + 3600;
+  await run(rpc, rival, [await createChallenge(rival.address, 1, { name: "River bridge", statics: RIVER.challenge, commitUntil: end, revealUntil: end + 60, creditsPerPlayer: 9 })]);
 
   let refuse = true;
   await page.exposeFunction("signInNode", async (bytes: number[]) => {

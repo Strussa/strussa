@@ -9,7 +9,7 @@ Built by Morain.
 ## What works today
 The bridge checker exists in Python (reference), TypeScript, Rust and Solidity. All four give the same verdict, score and design ID on the 1,000 cases in `vectors/bridge.json`. `packages/core` also has the solver and runs in browsers. `apps/studio` is the browser game: five challenges with hints and worked examples, sharing and replay clips. The Rust version also runs as a Solana program in a local virtual machine; costs are in `docs/MEASUREMENTS.md`.
 
-The Solana program in `programs/strussa` runs sealed contests: players publish a hash, reveal the design later, and the program checks it and records its history. The studio connects to it for the river bridge. It is tested on a local validator. It has no token, payments or prizes.
+The Solana program in `programs/strussa` runs sealed contests: anyone can create a challenge, players publish a hash, reveal the design later, and the program checks it and records its history. The studio connects to it for the river bridge. It is tested on a local validator. It has no token, payments or prizes.
 
 ```
 npm ci              # once

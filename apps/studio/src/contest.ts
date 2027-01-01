@@ -1,6 +1,6 @@
 // The river bridge contest on Solana. Loaded only when a player opens it, so the game itself needs no wallet.
 import {
-  claimCredits, commitEntry, connect, encodeProof, entryAddress, getChallenge, getCredits, getSeal, getStructures, hex, newSecret, prepare, ProgramError, raiseStructure, reclaimEntry, seal, send, structureAddress, unhex, wire,
+  claimCredits, commitEntry, connect, encodeProof, entryAddress, getAuthority, getChallenge, getCredits, getSeal, getStructures, hex, newSecret, prepare, ProgramError, raiseStructure, reclaimEntry, seal, send, structureAddress, unhex, wire,
   type OnchainChallenge, type Structure,
 } from "@strussa/client";
 import { canonicalize, check, designId, findBuildOrder, solve, type Link, type Point } from "@strussa/core";
@@ -10,7 +10,7 @@ import { decode, encode, tidy } from "./design.ts";
 import { formatLength } from "./evaluate.ts";
 import { RIVER, type Design } from "./levels.ts";
 
-const CHAIN = "solana:devnet", RPC_URL: string = import.meta.env.VITE_RPC_URL ?? "https://api.devnet.solana.com", FIRST_ROUND = Number(import.meta.env.VITE_CHALLENGE_ID ?? 1);
+const CHAIN = "solana:devnet", RPC_URL: string = import.meta.env.VITE_RPC_URL ?? "https://api.devnet.solana.com";
 type Wallet = ReturnType<ReturnType<typeof getWallets>["get"]>[number];
 type WalletAccount = Wallet["accounts"][number];
 type Address = OnchainChallenge["address"];
@@ -63,10 +63,10 @@ async function submit(instructions: Parameters<typeof prepare>[2]) {
 }
 
 async function refresh() {
-  // Rounds are numbered in order. Only those with the same rules as this level count, or a design that holds here might never be revealed there.
-  const rules = JSON.stringify(RIVER.challenge), rounds: OnchainChallenge[] = [];
-  for (let id = FIRST_ROUND; ; id++) {
-    const c = await getChallenge(rpc, id);
+  // Anyone can run a challenge, so show only the official ones. Rounds are numbered in order, and only those with the same rules as this level count, or a design that holds here might never be revealed there.
+  const rules = JSON.stringify(RIVER.challenge), rounds: OnchainChallenge[] = [], official = await getAuthority(rpc);
+  for (let id = 1; official; id++) {
+    const c = await getChallenge(rpc, official, id);
     if (!c) break;
     const { supports, loads, required_links } = c.statics;
     if (JSON.stringify({ supports, loads, required_links }) === rules) rounds.push(c);
@@ -168,7 +168,7 @@ async function sealIt() {
   return `Sealed. Come back after ${when(c.commitUntil)}, in this browser, to reveal it. Save a backup in case you lose this one.`;
 }
 async function reveal(e: Sealed) {
-  await submit([await raiseStructure(e.player as Address, e.challenge as Address, e.index, unhex(e.proof), unhex(e.secret), e.parent as Address | null)]);
+  await submit([await raiseStructure(e.player as Address, e.challenge as Address, e.index, unhex(e.proof), unhex(e.secret), { parent: e.parent as Address | null })]);
   return "Your bridge is raised, and it is on the leaderboard.";
 }
 async function reclaim(e: Sealed) {

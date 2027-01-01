@@ -52,10 +52,12 @@ A contest has two phases. Players first publish a seal, which hides the design. 
 
 **Seal:** SHA-256 of ASCII `strussa:entry:v1`, the player's address (32 bytes), the challenge's address (32 bytes), the proof bytes, and a random 32-byte secret.
 
+- Anyone can create a challenge. Its address comes from its creator and a number they choose. Official challenges are the ones created by the key that set the program up.
 - A seal works for one player, one challenge and one reveal.
 - Without the proof and the secret, an entry can never be revealed.
 - The lowest score leads. A tie goes to whoever sealed first.
 - Each raised structure stores the full design, its design ID, and the design ID of the structure it improves on, if the player named one. Designs stay hidden while sealing is open, so that one comes from an earlier round.
+- An app can add its own address to the structures sent through it. The program stores this claim and does not verify it.
 
 ## Known limits of the model
 - Ignores beam weight, joints, wind, vibration and sideways movement.
