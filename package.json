@@ -1,0 +1,2 @@
+{ "name": "strussa", "private": true, "type": "module",
+  "scripts": { "test": "node --test packages/core/vectors.test.mjs", "test:rust": "cd ports/rust && cargo run --release", "test:evm": "cd ports/evm && npm install && npm test", "vectors": "python3 reference/make_vectors.py" } }
