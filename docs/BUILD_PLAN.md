@@ -19,13 +19,15 @@ Done when: a pull request fails if any checker disagrees with the vectors.
 Done when: 1,000 vectors pass, and `solve` followed by `check` accepts every `OK` design in the vectors.
 
 ## Task 2: browser studio (by 24 January)
-- [ ] Draw, move and delete points and beams on a 10 cm grid, with mouse and touch
-- [ ] Load the 10 m, 10 kN challenge with its fixed deck
-- [ ] Colour beams by how close they are to their limit
-- [ ] Play the load test. A failing beam snaps and the bridge falls. The animation never decides the verdict
-- [ ] Show total length, best local score and the safety warning
-- [ ] Share a design by link and export a replay clip
-- [ ] No wallet, login or server
+- [x] Draw, move and delete points and beams on a 10 cm grid, with mouse and touch
+- [x] Load the 10 m, 10 kN challenge with its fixed deck
+- [x] Colour beams by how close they are to their limit
+- [x] Play the load test. A failing beam snaps and the bridge falls. The animation never decides the verdict
+- [x] Show total length, best local score and the safety warning
+- [x] Share a design by link and export a replay clip
+- [x] No wallet, login or server
+
+Still to confirm: the "Done when" line, on a real Android phone and with a new player.
 
 Done when: it works on a mid-range Android phone, and a new player finishes in under 5 minutes without help.
 

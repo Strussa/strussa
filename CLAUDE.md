@@ -8,6 +8,8 @@ Read `docs/PROTOCOL.md` before touching a checker. Work through `docs/BUILD_PLAN
 - `npm ci`: install, once after cloning
 - `npm test`: TypeScript core, including the shared vectors
 - `npm run typecheck`: types, and no Node-only APIs in the core
+- `npm run dev`: studio on this computer and the local network
+- `npm run test:studio`: build the studio and test it in a browser (once: `npx playwright install chromium`)
 - `npm run test:reference`: Python reference against the saved vectors
 - `npm run test:rust`: Rust port
 - `npm run test:evm`: Solidity port
