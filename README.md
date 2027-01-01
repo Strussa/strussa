@@ -14,7 +14,7 @@ The Solana program in `programs/strussa` runs sealed contests: anyone can create
 ```
 npm ci              # once
 npm test            # TypeScript, needs Node 24
-npm run dev         # bridge studio, live at https://strussa.vercel.app
+npm run dev         # landing page and game, live at https://strussa.vercel.app
 npm run test:studio # studio in a real browser
 npm run test:reference  # Python
 npm run test:rust   # needs Rust
@@ -23,3 +23,6 @@ npm run test:evm    # Solidity in a local EVM
 ```
 
 Start with `CLAUDE.md`, then `docs/BUILD_PLAN.md`. The rules are in `docs/PROTOCOL.md`.
+
+## Licence
+Apache-2.0. See `LICENSE`.

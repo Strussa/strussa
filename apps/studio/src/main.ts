@@ -24,6 +24,8 @@ let history: Design[] = [load("draft", level) ?? level.start], at = 0, best = be
 let preview: Design | null = null;                                    // a move that has not been let go yet
 let result = evaluate(level, history[0]);
 let tool: Tool = "beam", selected = -1, hover = -1, draft: Scene["draft"] = null, fix: Fix | null = null;
+/** Off until the program is on devnet, so nobody meets a contest that is not open. */
+const CONTEST = import.meta.env.VITE_CONTEST === "on";
 /** The raised structure this drawing started from, recorded as its parent if the player enters it. */
 let parent: { address: string; designId: string } | null = null;
 /** Dotted beams to trace. On by default until the first challenge is done. */
@@ -83,7 +85,7 @@ function update() {
   $("fit").hidden = busy || !zoomed;
   $("hint").textContent = demo ? "Skip" : "Hint";
   $("hint").disabled = replay !== null;
-  $("contest").hidden = level !== RIVER;
+  $("contest").hidden = level !== RIVER || !CONTEST;
   $("challenges").disabled = $("contest").disabled = $("share").disabled = $("test").disabled = busy;
   refresh();
 }
@@ -313,7 +315,7 @@ function showOutcome(r: Result, example: boolean, previous: number) {
   $("best").textContent = best === Infinity ? "None yet" : formatLength(best);
   $("next").hidden = example || !held || last;
   $("show-fix").hidden = example || held;
-  $("enter").hidden = example || !held || level !== RIVER;
+  $("enter").hidden = example || !held || level !== RIVER || !CONTEST;
   $("again").textContent = example ? "Now you try" : held ? "Use less beam" : "Keep building";
   $("again").classList.toggle("primary", example || (held && last));
   $("outcome-share").hidden = example;

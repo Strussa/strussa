@@ -47,6 +47,6 @@ Read `docs/PROTOCOL.md` before touching a checker. Work through `docs/BUILD_PLAN
 | `packages/core/` | TypeScript solver and checker, used by the studio |
 | `packages/client/` | TypeScript client for the Solana program |
 | `ports/` | Prototype Rust and Solidity checkers |
-| `apps/studio/` | Browser app (task 2) |
+| `apps/studio/` | The website: landing page at `/`, the game at `/play/` |
 | `programs/strussa/` | Solana program (task 4) |
 | `contracts/` | Production Solidity (task 8) |

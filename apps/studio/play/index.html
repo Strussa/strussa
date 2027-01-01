@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dfeaed">
+  <meta name="description" content="Build bridges, a crane and a tower. Load them up and see if they hold.">
+  <title>Strussa bridge challenge</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23163a3a' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1><a href="/">Strussa</a></h1>
+      <button id="challenges" aria-haspopup="dialog"><b id="level-name"></b><span aria-hidden="true">▾</span></button>
+      <p id="goal"></p>
+    </div>
+    <dl>
+      <div><dt>Beam used</dt><dd id="length"></dd></div>
+      <div><dt>Your best</dt><dd id="best"></dd></div>
+    </dl>
+  </header>
+  <main>
+    <canvas id="stage" tabindex="0" aria-label="Bridge drawing area"></canvas>
+    <div id="advice"><span id="advice-text" role="status"></span><button id="advice-do" hidden>Do it for me</button></div>
+    <button id="fit" hidden>Show all</button>
+    <div id="nudge" hidden>
+      <span id="where"></span>
+      <button data-nudge="-1,0" aria-label="Move joint left">←</button>
+      <button data-nudge="0,1" aria-label="Move joint up">↑</button>
+      <button data-nudge="0,-1" aria-label="Move joint down">↓</button>
+      <button data-nudge="1,0" aria-label="Move joint right">→</button>
+    </div>
+    <section id="outcome" hidden aria-live="polite">
+      <h2 id="outcome-title"></h2>
+      <p id="outcome-text"></p>
+      <div class="row">
+        <button id="next" class="primary">Next challenge</button>
+        <button id="show-fix" class="primary">Show me the fix</button>
+        <button id="enter">Enter the contest</button>
+        <button id="again">Keep building</button>
+        <button id="watch">Watch again</button>
+        <button id="outcome-share">Share</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="tools" role="group" aria-label="Tools">
+      <button data-tool="beam" aria-pressed="true">Beam</button>
+      <button data-tool="move" aria-pressed="false">Move</button>
+      <button data-tool="delete" aria-pressed="false">Delete</button>
+    </div>
+    <div class="edits" role="group" aria-label="Edits">
+      <button id="undo">Undo</button>
+      <button id="redo">Redo</button>
+      <button id="clear">Clear</button>
+      <button id="hint">Hint</button>
+      <button id="share">Share</button>
+      <button id="contest">Contest</button>
+    </div>
+    <button id="test" class="primary">Test load</button>
+    <p class="warning">A game with a simplified model. A design that holds here is not safe to build.</p>
+  </footer>
+  <dialog id="share-box" aria-labelledby="share-title">
+    <h2 id="share-title">Share this design</h2>
+    <label>Link to this design <input id="share-link" readonly></label>
+    <div class="row">
+      <button id="copy" class="primary">Copy link</button>
+      <button id="send" hidden>Send to…</button>
+    </div>
+    <p>The clip shows the full load test as a short video.</p>
+    <div class="row"><button id="clip">Make replay clip</button><a id="clip-file" hidden>Save clip</a><button id="clip-send" hidden>Send clip</button></div>
+    <p id="share-note" role="status"></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="level-box" aria-labelledby="level-title">
+    <h2 id="level-title">Choose a challenge</h2>
+    <ul id="levels"></ul>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <dialog id="contest-box" aria-labelledby="contest-title">
+    <h2 id="contest-title">River bridge contest</h2>
+    <p>Lightest bridge wins. This runs on Solana's test network: it costs nothing real and there are no prizes. Designs here are for the game only, never for building.</p>
+    <p id="contest-phase"></p>
+    <div id="contest-wallets" class="row"></div>
+    <div class="row"><button id="contest-seal" class="primary" hidden></button><span id="contest-left"></span></div>
+    <p id="contest-note" role="status"></p>
+    <section id="contest-entries" hidden>
+      <h3>Your entries</h3>
+      <ul id="contest-mine" class="rows"></ul>
+      <div class="row"><button id="contest-backup" hidden>Save backup</button><label class="file">Restore backup<input id="contest-restore" type="file" accept="application/json,.json"></label></div>
+    </section>
+    <h3 id="contest-board-title">Leaderboard</h3>
+    <p id="contest-empty" hidden>No designs revealed yet.</p>
+    <ol id="contest-board" class="rows"></ol>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <div id="toast" role="alert" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

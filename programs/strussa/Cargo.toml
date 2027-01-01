@@ -3,6 +3,7 @@ name = "strussa"
 version = "0.1.0"
 description = "Strussa: sealed design entries, checked on-chain and recorded with their history"
 edition.workspace = true
+license = "Apache-2.0"
 rust-version.workspace = true
 
 [lib]

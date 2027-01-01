@@ -50,7 +50,7 @@ Done when: results are in `docs/MEASUREMENTS.md`.
 - [x] Seal entries with a hash of wallet, challenge, design, proof and a random secret
 - [x] Store design ID and parent design ID in each structure
 - [x] Tests for late reveal, reuse, wrong wallet, wrong challenge, overflow and account substitution
-- [ ] Connect the studio to devnet (built and tested on a local network; the devnet deployment is left)
+- [ ] Connect the studio to devnet (built and tested on a local network; the devnet deployment is left. Then set `VITE_CONTEST=on` in Vercel to show the contest button)
 - [ ] Fuzz every instruction (moved here from task 7, for the grant)
 
 Done when: 1,000 vectors match on a local validator, and a player can commit, reveal and appear on the leaderboard.
@@ -64,7 +64,8 @@ Done when: 1,000 vectors match on a local validator, and a player can commit, re
 Done when: deliveries use the same record and history system as bridges.
 
 ## Task 6: StrussaKit and contest entry (by 21 March)
-- [ ] Choose the licence, add it and make the repository public. **Ask the owner first: this cannot be undone**
+- [x] Choose the licence and add it: Apache-2.0, confirmed by the owner on 1 January 2027
+- [ ] Make the repository public. **Ask the owner first: this cannot be undone**
 - [ ] Publish the core package and program client on npm, and the Rust checker on crates.io
 - [ ] Test the library and studio in current Chrome, Safari and Firefox, and with two real Solana wallets
 - [ ] Build the `check_load` example, which with the shared bridge makes two example apps

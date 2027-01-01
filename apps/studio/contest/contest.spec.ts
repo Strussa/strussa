@@ -64,7 +64,7 @@ test("seal, back up, reveal, and appear on the leaderboard", async ({ page }) =>
 
   const loaded: string[] = [];
   page.on("request", (r) => loaded.push(r.url()));
-  await page.goto("/#c=river");
+  await page.goto("/play/#c=river");
   await expect(page.locator("#length")).toHaveText("10.000 m");
   expect(loaded.filter((u) => /contest|8999/.test(u)), "playing loads no wallet code and calls no network").toEqual([]);
 
