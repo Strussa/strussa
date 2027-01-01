@@ -42,6 +42,21 @@ Strength and buckling are checked link by link, so the first failing link decide
 
 **Build order:** start from one link. Each new point must join two points already included, and the three must not lie in one line.
 
+## Contest entries on Solana
+A contest has two phases. Players first publish a seal, which hides the design. When sealing ends they reveal the design and proof, and the program checks them.
+
+**Proof bytes**
+1. The design bytes above, without the `strussa:design:v1` prefix
+2. One force for each link: signed 40-bit, little-endian
+3. The build order: two bytes for the first link, then three for each step (the new point and the two it joins)
+
+**Seal:** SHA-256 of ASCII `strussa:entry:v1`, the player's address (32 bytes), the challenge's address (32 bytes), the proof bytes, and a random 32-byte secret.
+
+- A seal works for one player, one challenge and one reveal.
+- Without the proof and the secret, an entry can never be revealed.
+- The lowest score leads. A tie goes to whoever sealed first.
+- Each raised structure stores the full design, its design ID, and the design ID of the structure it improves on, if the player named one. Designs stay hidden while sealing is open, so that one comes from an earlier round.
+
 ## Known limits of the model
 - Ignores beam weight, joints, wind, vibration and sideways movement.
 - Rejects some valid designs that cannot be built up one point at a time.

@@ -2,6 +2,8 @@
 import {
   AccountRole, address, appendTransactionMessageInstructions, compileTransaction, createSolanaRpc, createTransactionMessage, getBase64EncodedWireTransaction,
   getAddressEncoder, getProgramDerivedAddress, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
+  SOLANA_ERROR__INSTRUCTION_ERROR__CUSTOM as CUSTOM, SOLANA_ERROR__TRANSACTION_ERROR__ACCOUNT_NOT_FOUND as NO_PAYER,
+  SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_FEE as NO_FEE, SOLANA_ERROR__TRANSACTION_ERROR__INSUFFICIENT_FUNDS_FOR_RENT as NO_RENT,
   type Address, type Base64EncodedWireTransaction, type Instruction, type Signature,
 } from "@solana/kit";
 import type { BuildOrder, Challenge as Statics, Link, Point } from "@strussa/core";
@@ -162,7 +164,12 @@ export class ProgramError extends Error {
 /** Turns an error from Solana into one of the program's own where possible. */
 export function explain(err: unknown): Error {
   const text = JSON.stringify(err, (_, v) => (typeof v === "bigint" ? Number(v) : v)) ?? String(err);
-  const custom = /"Custom":(\d+)/.exec(text) ?? /"code":(6\d{3})\b/.exec(text), known = custom && idl.errors.find((e) => e.code === Number(custom[1]));
+  // Errors come in two shapes: numbered by the library before sending, and named by the network afterwards.
+  const custom = /"Custom":(\d+)/.exec(text) ?? (text.includes(`"__code":${CUSTOM}`) ? /"code":(\d+)/.exec(text) : null), code = custom && Number(custom[1]);
+  // 0 and 1 are the system program's own: the account exists, and the payer cannot afford it.
+  if (code === 0) return new ProgramError("AlreadyExists", "That is already on the network.");
+  if (code === 1 || /"AccountNotFound"|"InsufficientFundsFor/.test(text) || [NO_PAYER, NO_FEE, NO_RENT].some((c) => text.includes(`"__code":${c}`))) return new ProgramError("NoFunds", "This wallet does not have enough SOL on this network.");
+  const known = idl.errors.find((e) => e.code === code);
   return known ? new ProgramError(known.name, known.msg) : new Error(`Solana refused the transaction: ${text.slice(0, 200)}`);
 }
 

@@ -7,8 +7,8 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "node --test \"packages/core/*.test.ts\" \"apps/studio/src/*.test.ts\"",
-    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json && tsc -p apps/studio",
+    "test": "node --test \"packages/core/*.test.ts\" \"apps/studio/src/*.test.ts\" packages/client/explain.test.ts",
+    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json && tsc -p apps/studio && tsc -p packages/client",
     "dev": "npm run dev -w @strussa/studio",
     "build": "npm run build -w @strussa/studio",
     "test:studio": "npm run build && npm run e2e -w @strussa/studio",
@@ -16,7 +16,11 @@
     "test:rust": "cd ports/rust && cargo test --release",
     "measure": "cd ports/solana-measure && node make-cases.ts && (cd program && cargo build-sbf --tools-version v1.57) && cd harness && SBF_OUT_DIR=../program/target/deploy RUST_LOG=off cargo run --release",
     "test:evm": "cd ports/evm && npm install && npm test",
-    "vectors": "python3 reference/make_vectors.py"
+    "vectors": "python3 reference/make_vectors.py",
+    "build:program": "anchor build && node -e \"require('fs').copyFileSync('target/idl/strussa.json', 'packages/client/idl.json')\"",
+    "test:program": "cargo test -p strussa --test program",
+    "test:validator": "node --test packages/client/validator.test.ts",
+    "test:contest": "npm run e2e:contest -w @strussa/studio"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

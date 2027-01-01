@@ -21,9 +21,19 @@ The compiled program gave the expected verdict, score and design ID on 998 of th
 - The newer v1 transaction format allows 4,096 bytes, so there is a way out if Task 4 needs more. Check wallet support first.
 
 ## What this does not cover
-- **The rest of the program.** Creating accounts, storing the design, checking the sealed entry and Anchor's own overhead all come on top. Measure again in Task 4.
+- **The rest of the program.** Creating accounts, storing the design, checking the sealed entry and Anchor's own overhead all come on top. The Task 4 figures are below.
 - **A live network.** This ran in Mollusk, a local copy of Solana's virtual machine (Agave runtime 4.1.2), not on devnet.
 - **Other challenges.** More supports, loads or required links add some cost. This program accepts up to 8 of each.
+
+## The full program (Task 4)
+Measured 1 January 2027 in LiteSVM, a local copy of Solana's virtual machine. Revealing a design includes the seal, the check, storing the design and Anchor's overhead.
+
+| Reveal | Compute units | Transaction bytes |
+| --- | --- | --- |
+| Costliest of the 272 passing vectors | 40,833 | not recorded |
+| 60 links, naming a parent | **78,325** | **1,009** |
+
+Both fit the older 1,232-byte limit and the default 200,000 units. On a real local validator, 998 vectors gave the expected verdict, score and design ID. The client refuses the other two, because they cannot be written as a proof.
 
 ## Noticed along the way
 A design that passes needs at least two links for each point after the first two, plus one. With 60 links, that allows 31 points at most, so the limit of 32 points can never be reached. It does no harm, and changing it would need a new protocol version.

@@ -34,6 +34,8 @@ Done when: it works on a mid-range Android phone, and a new player finishes in u
 ## **GATE: 31 January**
 Do not start task 4 until the owner confirms that 8 of 20 outside players returned within a week and 5 shared a replay.
 
+**Owner's decision, 1 January 2027:** build all of task 4 now, before the playtest. The playtest has not been run, so its question is still open. Mainnet, paid credits, tokens and prizes stay off.
+
 ## Task 3: measure before designing accounts (1 to 3 February)
 - [x] Run the Rust checker as a minimal Solana program
 - [x] Record compute units and transaction bytes for 5, 20 and 60 links
@@ -42,12 +44,12 @@ Do not start task 4 until the owner confirms that 8 of 20 outside players return
 Done when: results are in `docs/MEASUREMENTS.md`.
 
 ## Task 4: Solana program on devnet (by 21 February)
-- [ ] Accounts: network type, challenge, credits, entry, structure
-- [ ] `create_challenge`, `claim_credits`, `commit_entry`, `raise_structure`, `close_challenge`
-- [ ] Seal entries with a hash of wallet, challenge, design, proof and a random secret
-- [ ] Store design ID and parent design ID in each structure
-- [ ] Tests for late reveal, reuse, wrong wallet, wrong challenge, overflow and account substitution
-- [ ] Connect the studio to devnet
+- [x] Accounts: network type, challenge, credits, entry, structure
+- [x] `create_challenge`, `claim_credits`, `commit_entry`, `raise_structure`, `close_challenge`
+- [x] Seal entries with a hash of wallet, challenge, design, proof and a random secret
+- [x] Store design ID and parent design ID in each structure
+- [x] Tests for late reveal, reuse, wrong wallet, wrong challenge, overflow and account substitution
+- [ ] Connect the studio to devnet (built and tested on a local network; the devnet deployment is left)
 
 Done when: 1,000 vectors match on a local validator, and a player can commit, reveal and appear on the leaderboard.
 

@@ -12,6 +12,10 @@ Read `docs/PROTOCOL.md` before touching a checker. Work through `docs/BUILD_PLAN
 - `npm run test:studio`: build the studio and test it in a browser (once: `npx playwright install chromium`)
 - `npm run test:reference`: Python reference against the saved vectors
 - `npm run test:rust`: Rust port
+- `npm run build:program`: build the Solana program and refresh the client's IDL (needs the Solana tools and Anchor)
+- `npm run test:program`: the program in a local virtual machine, including the shared vectors (build it first)
+- `npm run test:validator`: every vector through the client on a local validator
+- `npm run test:contest`: a player seals, reveals and ranks, in a browser against a local validator
 - `npm run measure`: compute units and transaction sizes on a local Solana virtual machine
 - `npm run test:evm`: Solidity port
 - `npm run vectors`: rebuild vectors (needs Python and numpy)
@@ -41,6 +45,7 @@ Read `docs/PROTOCOL.md` before touching a checker. Work through `docs/BUILD_PLAN
 | `reference/` | Python source of truth for verdicts |
 | `vectors/` | Shared test cases |
 | `packages/core/` | TypeScript solver and checker, used by the studio |
+| `packages/client/` | TypeScript client for the Solana program |
 | `ports/` | Prototype Rust and Solidity checkers |
 | `apps/studio/` | Browser app (task 2) |
 | `programs/strussa/` | Solana program (task 4) |

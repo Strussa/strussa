@@ -24,6 +24,8 @@ let history: Design[] = [load("draft", level) ?? level.start], at = 0, best = be
 let preview: Design | null = null;                                    // a move that has not been let go yet
 let result = evaluate(level, history[0]);
 let tool: Tool = "beam", selected = -1, hover = -1, draft: Scene["draft"] = null, fix: Fix | null = null;
+/** The raised structure this drawing started from, recorded as its parent if the player enters it. */
+let parent: { address: string; designId: string } | null = null;
 /** Dotted beams to trace. On by default until the first challenge is done. */
 let guiding = level === LEVELS[0] && best === Infinity;
 /** Building the example on screen, one beam at a time. */
@@ -81,7 +83,8 @@ function update() {
   $("fit").hidden = busy || !zoomed;
   $("hint").textContent = demo ? "Skip" : "Hint";
   $("hint").disabled = replay !== null;
-  $("challenges").disabled = $("share").disabled = $("test").disabled = busy;
+  $("contest").hidden = level !== RIVER;
+  $("challenges").disabled = $("contest").disabled = $("share").disabled = $("test").disabled = busy;
   refresh();
 }
 
@@ -113,6 +116,7 @@ function enter(next: Level) {
   level = next; write(LAST, level.id);
   history = [load("draft", level) ?? level.start]; at = 0; best = bestOf(level);
   guiding = level === LEVELS[0] && best === Infinity;
+  parent = null;
   replay = null; played = null; demo = null; preview = null; draft = null; fix = null; selected = hover = -1; tool = "beam";
   $("outcome").hidden = true;
   view = fitView(level, width, height); zoomed = false;
@@ -255,7 +259,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("[data-tool]")) b.o
 for (const b of document.querySelectorAll<HTMLButtonElement>("[data-nudge]")) b.onclick = () => { const [x, y] = b.dataset.nudge!.split(",").map(Number); nudge(x, y); };
 $("undo").onclick = () => travel(-1);
 $("redo").onclick = () => travel(1);
-$("clear").onclick = () => { selected = -1; commit(level.start); toast("Cleared. Undo brings it back."); };
+$("clear").onclick = () => { selected = -1; parent = null; commit(level.start); toast("Cleared. Undo brings it back."); };
 $("fit").onclick = () => { view = fitView(level, width, height); pan(0, 0); };
 
 addEventListener("keydown", (e) => {
@@ -309,6 +313,7 @@ function showOutcome(r: Result, example: boolean, previous: number) {
   $("best").textContent = best === Infinity ? "None yet" : formatLength(best);
   $("next").hidden = example || !held || last;
   $("show-fix").hidden = example || held;
+  $("enter").hidden = example || !held || level !== RIVER;
   $("again").textContent = example ? "Now you try" : held ? "Use less beam" : "Keep building";
   $("again").classList.toggle("primary", example || (held && last));
   $("outcome-share").hidden = example;
@@ -419,6 +424,21 @@ $("clip").onclick = async () => {
   } catch { $("share-note").textContent = "The clip could not be recorded. The link still works."; }
   recording = false; $("clip").disabled = false;
 };
+
+// ---- Contest
+
+async function contest() {
+  try {
+    const { openContest } = await import("./contest.ts");
+    openContest({ design: () => history[at], parent: () => parent, open: (d, from) => {
+      replay = null; played = null; $("outcome").hidden = true; guiding = false; selected = -1;
+      parent = from;
+      commit(d);
+      toast("Opened a design from the leaderboard. Improve it, and the record will credit it.");
+    } });
+  } catch { toast("The contest could not be loaded. Check your connection and try again."); }
+}
+$("contest").onclick = $("enter").onclick = () => void contest();
 
 /** Opens a challenge (#c=river) or a shared design (#d=...). Shared designs go on top of the player's own, so Undo returns to theirs. */
 function openLink() {
