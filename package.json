@@ -3,18 +3,24 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "scripts": {
-    "test": "node --test \"packages/core/*.test.ts\"",
-    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json",
+    "test": "node --test \"packages/core/*.test.ts\" \"apps/studio/src/*.test.ts\"",
+    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json && tsc -p apps/studio",
+    "dev": "npm run dev -w @strussa/studio",
+    "build": "npm run build -w @strussa/studio",
+    "test:studio": "npm run build && npm run e2e -w @strussa/studio",
     "test:reference": "python3 reference/verify_vectors.py",
     "test:rust": "cd ports/rust && cargo run --release",
     "test:evm": "cd ports/evm && npm install && npm test",
     "vectors": "python3 reference/make_vectors.py"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
   }
 }
