@@ -50,7 +50,7 @@ Done when: results are in `docs/MEASUREMENTS.md`.
 - [x] Seal entries with a hash of wallet, challenge, design, proof and a random secret
 - [x] Store design ID and parent design ID in each structure
 - [x] Tests for late reveal, reuse, wrong wallet, wrong challenge, overflow and account substitution
-- [ ] Connect the studio to devnet (built and tested on a local network; the devnet deployment is left)
+- [ ] Connect the studio to devnet (built and tested on a local network; the devnet deployment is left. Then set `VITE_CONTEST=on` in Vercel to show the contest button)
 - [ ] Fuzz every instruction (moved here from task 7, for the grant)
 
 Done when: 1,000 vectors match on a local validator, and a player can commit, reveal and appear on the leaderboard.

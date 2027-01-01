@@ -6,7 +6,7 @@
   <script>/* Links shared before the game moved to /play/. */ if (/^#[cd]=/.test(location.hash)) location.replace("/play/" + location.hash);</script>
   <title>Strussa: designs that prove themselves</title>
   <meta name="description" content="An open protocol for designs that carry their own proof. Anyone can check one, on Solana or in a browser, and build on it. Bridges are first.">
-  <meta name="theme-color" content="#7cc9da">
+  <meta name="theme-color" content="#000000">
   <link rel="canonical" href="https://strussa.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://strussa.vercel.app/">
@@ -14,35 +14,46 @@
   <meta property="og:description" content="Submit a design with its proof. Public rules check it, and anyone can build on it. Bridges are first.">
   <meta property="og:image" content="https://strussa.vercel.app/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23102f31' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 24h26L16 8zM16 8v16' fill='none' stroke='%23888' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/src/landing.css">
 </head>
 <body>
   <a class="skip" href="#why">Skip to content</a>
-  <header class="hero" id="top">
-    <svg id="scene" viewBox="-60 -70 220 130" preserveAspectRatio="xMidYMid slice" aria-label="A bridge you can change"></svg>
-    <nav aria-label="Main">
-      <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26L16 8zM16 8v16"/></svg>Strussa</a>
-      <a class="far" href="#how">How it works</a>
-      <a class="far" href="#developers">Developers</a>
-      <a class="far" href="#status">Status</a>
-      <a class="button small" href="/play/">Play</a>
-    </nav>
+  <nav class="bar" aria-label="Main" id="top">
+    <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26L16 8zM16 8v16"/></svg>Strussa</a>
+    <a class="far" href="#how">How it works</a>
+    <a class="far" href="#developers">Developers</a>
+    <a class="far" href="#status">Status</a>
+    <a class="button small" href="/play/">Play</a>
+  </nav>
+  <header class="hero">
     <div class="pitch">
-      <h1>Prove a design works. Let anyone build on it.</h1>
-      <p>Strussa is an open protocol where every design carries its own proof. Public rules check it, in a browser or on Solana, and no judge has to be trusted. Bridges are first.</p>
-      <p class="row"><a class="button" href="/play/">Play the bridge challenge</a><a class="button quiet" href="#how">See how it works</a></p>
+      <h1>Prove a design works. Let&nbsp;anyone build on it.</h1>
+      <p>The open protocol for designs that carry their own proof. Public rules check them, in a browser or on Solana. No judge has to be trusted.</p>
+      <p class="row"><a class="button" href="/play/">Play the bridge challenge</a><a class="button quiet" href="#developers">See the code</a></p>
     </div>
-    <div class="panel">
-      <p id="verdict" role="status"></p>
-      <dl>
-        <div><dt>Beam used</dt><dd id="used"></dd></div>
-        <div><dt>Busiest beam</dt><dd id="busy"></dd></div>
-      </dl>
-      <label for="load">Load <output id="load-text" for="load"></output></label>
-      <input id="load" type="range" min="2" max="30" value="10" step="1">
-      <p class="fine">Drag the orange joint, or select it and use the arrow keys. This is the protocol's own checker, running in your browser.</p>
+    <div class="window">
+      <div class="stage">
+        <svg id="scene" viewBox="-20 -56 140 90" role="group" aria-label="A bridge you can change"></svg>
+        <p class="tip" id="tip">Drag the top joint</p>
+      </div>
+      <div class="panel">
+        <p id="verdict" role="status"></p>
+        <ol id="log"></ol>
+        <dl>
+          <div><dt>Beam used</dt><dd id="used"></dd></div>
+          <div><dt>Busiest beam</dt><dd id="busy"></dd></div>
+          <div><dt>Time taken</dt><dd id="took"></dd></div>
+        </dl>
+      </div>
+      <div class="controls">
+        <label for="load">Load</label>
+        <input id="load" type="range" min="2" max="30" value="10" step="1">
+        <output id="load-text" for="load"></output>
+        <button id="reset" type="button">Reset</button>
+      </div>
     </div>
+    <p class="fine under">This is the protocol's own checker, running in your browser. Arrow keys work too.</p>
   </header>
 
   <main>
@@ -55,7 +66,7 @@
       </div>
     </section>
 
-    <section class="band dark" id="how">
+    <section class="band" id="how">
       <h2>Hard to find. Cheap to check.</h2>
       <p class="lead">Finding a light bridge that holds takes skill or a lot of searching. Checking one takes a fraction of a second. Strussa leaves the search to people and puts only the check on-chain.</p>
       <ol class="steps">
@@ -70,8 +81,8 @@
           <p>Our largest test entry has 60 beams, names a parent design, and stores everything on-chain.</p>
         </div>
         <div class="bars">
-          <p><b>78,690</b> compute units, of 200,000 allowed by default</p><div class="bar"><i style="width:39.3%"></i></div>
-          <p><b>1,042</b> bytes, of 1,232 in a standard transaction</p><div class="bar"><i style="width:84.6%"></i></div>
+          <p><b>78,690</b> compute units, of 200,000 allowed by default</p><div class="track"><i style="width:39.3%"></i></div>
+          <p><b>1,042</b> bytes, of 1,232 in a standard transaction</p><div class="track"><i style="width:84.6%"></i></div>
           <p class="fine">Measured on a local copy of Solana's virtual machine, 1 January 2027.</p>
         </div>
       </div>
@@ -98,7 +109,7 @@
       </div>
     </section>
 
-    <section class="band sky" id="history">
+    <section class="band" id="history">
       <h2>Every improvement keeps its history</h2>
       <p class="lead">Lower the top joint and the bridge gets lighter, until the sloping beams are squeezed too hard. Each of these holds the same tonne, and each names the one before it.</p>
       <div id="family"></div>
@@ -123,7 +134,7 @@
       </div>
     </section>
 
-    <section class="band dark split" id="developers">
+    <section class="band split" id="developers">
       <div>
         <h2>Add checked designs to your own app</h2>
         <p>The library solves and checks a design before anyone pays a fee, and it gives the same verdict as the Solana program. It needs no front-end framework.</p>
