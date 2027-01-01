@@ -35,6 +35,22 @@ jobs:
       - uses: actions/checkout@v7
       - run: cargo test --release --locked
         working-directory: ports/rust
+  program:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - name: Install the Solana tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.1.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: cargo build-sbf --manifest-path programs/strussa/Cargo.toml
+      - run: npm run test:program -- --locked
+      - run: npm run test:validator
+      - run: npm run test:contest
   solidity:
     runs-on: ubuntu-latest
     steps:

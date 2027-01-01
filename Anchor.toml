@@ -1,0 +1,20 @@
+skip_local_validator = true
+
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+strussa = "Bdtuj5wzCy7iUAaHfFFgs5SEqkfFpGhWnBPTGQdhgENn"
+[programs.devnet]
+strussa = "Bdtuj5wzCy7iUAaHfFFgs5SEqkfFpGhWnBPTGQdhgENn"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p strussa"

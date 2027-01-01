@@ -1,0 +1,14 @@
+{
+  "name": "@strussa/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./local": "./local.ts"
+  },
+  "dependencies": {
+    "@solana/kit": "8.7.0",
+    "@strussa/core": "0.0.0"
+  }
+}

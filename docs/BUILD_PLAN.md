@@ -34,6 +34,8 @@ Done when: it works on a mid-range Android phone, and a new player finishes in u
 ## **GATE: 31 January**
 Do not start task 4 until the owner confirms that 8 of 20 outside players returned within a week and 5 shared a replay.
 
+**Owner's decision, 1 January 2027:** build all of task 4 now, before the playtest. The playtest has not been run, so its question is still open. Mainnet, paid credits, tokens and prizes stay off.
+
 ## Task 3: measure before designing accounts (1 to 3 February)
 - [x] Run the Rust checker as a minimal Solana program
 - [x] Record compute units and transaction bytes for 5, 20 and 60 links
@@ -42,12 +44,14 @@ Do not start task 4 until the owner confirms that 8 of 20 outside players return
 Done when: results are in `docs/MEASUREMENTS.md`.
 
 ## Task 4: Solana program on devnet (by 21 February)
-- [ ] Accounts: network type, challenge, credits, entry, structure
-- [ ] `create_challenge`, `claim_credits`, `commit_entry`, `raise_structure`, `close_challenge`
-- [ ] Seal entries with a hash of wallet, challenge, design, proof and a random secret
-- [ ] Store design ID and parent design ID in each structure
-- [ ] Tests for late reveal, reuse, wrong wallet, wrong challenge, overflow and account substitution
-- [ ] Connect the studio to devnet
+- [x] Accounts: network type, challenge, credits, entry, structure
+- [x] `create_challenge`, `claim_credits`, `commit_entry`, `raise_structure`, `close_challenge`
+- [x] Let anyone create a challenge, and let an app add its project ID to each record
+- [x] Seal entries with a hash of wallet, challenge, design, proof and a random secret
+- [x] Store design ID and parent design ID in each structure
+- [x] Tests for late reveal, reuse, wrong wallet, wrong challenge, overflow and account substitution
+- [ ] Connect the studio to devnet (built and tested on a local network; the devnet deployment is left)
+- [ ] Fuzz every instruction (moved here from task 7, for the grant)
 
 Done when: 1,000 vectors match on a local validator, and a player can commit, reveal and appear on the leaderboard.
 
@@ -60,15 +64,29 @@ Done when: 1,000 vectors match on a local validator, and a player can commit, re
 Done when: deliveries use the same record and history system as bridges.
 
 ## Task 6: StrussaKit and contest entry (by 21 March)
-- [ ] Publish the core package, program client and `check_load` example
+- [ ] Choose the licence, add it and make the repository public. **Ask the owner first: this cannot be undone**
+- [ ] Publish the core package and program client on npm, and the Rust checker on crates.io
+- [ ] Test the library and studio in current Chrome, Safari and Firefox, and with two real Solana wallets
+- [ ] Build the `check_load` example, which with the shared bridge makes two example apps
+- [ ] Make a program build that others can verify
 - [ ] Write a guide that takes an outside developer from install to a checked design
 - [ ] Add the second bridge challenge and design history view
 - [ ] Prepare the demo, video and weekly Colosseum updates
 
 Done when: someone outside the team completes the guide without help.
 
+## Task 6b: shared bridge app (grant milestone 3)
+Added 1 January 2027 to match the grant proposal. It is a different app from the contest: many people add beams to one bridge. Six weeks of work, so its dates depend on the grant.
+- [ ] Write the rules in `docs/PROTOCOL.md` and get owner approval: how sections split, who may change what, and when the whole bridge is checked
+- [ ] Store each section in its own account, so people can work at the same time
+- [ ] Test several people changing the same section at once
+- [ ] Build the public app and run it on mid-range Android phones
+- [ ] Hold sessions with at least 10 outside testers
+
+Done when: it has run on devnet for seven days of public use with no wrong verdict and no lost record.
+
 ## Task 7: safety work (22 March to 2 May)
-- [ ] Fuzz every instruction and compare the program with the reference
+- [ ] Repeat the fuzz tests on everything added since task 4
 - [ ] Outside audit, then fix and retest
 - [ ] Apply the lawyer's written answers
 
@@ -86,3 +104,18 @@ Done when: one shared link shows the same design ID and verdict on Solana devnet
 
 ## First message to give Claude Code
 > Read CLAUDE.md, docs/PROTOCOL.md and docs/BUILD_PLAN.md. Run all three test suites and report the results. Then plan Task 1 and wait for my approval before writing code.
+
+## Grant milestones
+Solana Foundation proposal, $9,000. The amounts and weeks live in the proposal; weeks count from the start of the grant. Every beta milestone also needs seven days of public use with no wrong verdict or lost record.
+
+| Milestone | Week | Tasks here | State on 1 January 2027 |
+| --- | --- | --- | --- |
+| 1. Bridge program on devnet, $1,000 | 3 | 4 | Built. Fuzz tests and devnet left |
+| 2. Browser library, $900 | 5 | 6 | Code works. Packaging and Safari, Firefox and wallet tests left |
+| 3. Shared bridge app, $2,200 | 9 | 6b | Not started |
+| 4. Delivery checker, $1,100 | 11 | 5 | Python prototype only |
+| 5. Version 1.0 and documentation, $800 | 14 | 6 | Not started |
+| 6 to 11. Maintenance, $1,500 | Six months after version 1.0 | | Monthly report, replies within three working days |
+| 12 to 14. Adoption, $1,500 | End of maintenance | | 4 outside projects, 100 wallets, 60 wallets through those projects |
+
+To count adoption, the project ID in each structure is an app's own claim. Count only IDs on our public list, and leave out team wallets.

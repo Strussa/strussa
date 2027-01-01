@@ -1,5 +1,11 @@
-# The website needs only packages/core and apps/studio. Without this, a deploy scans hundreds of megabytes of Rust build files.
+# The website needs only packages/ and apps/studio. Without this, a deploy scans hundreds of megabytes of Rust build files.
 ports
+programs
+target
+Cargo.toml
+Cargo.lock
+Anchor.toml
+rust-toolchain.toml
 reference
 vectors
 docs

@@ -3,6 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite --host", "build": "vite build", "preview": "vite preview", "e2e": "playwright test" },
-  "dependencies": { "@strussa/core": "0.0.0" }
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "e2e:contest": "playwright test -c playwright.contest.config.ts"
+  },
+  "dependencies": {
+    "@solana/wallet-standard-features": "1.5.0",
+    "@strussa/client": "0.0.0",
+    "@strussa/core": "0.0.0",
+    "@wallet-standard/app": "1.1.1"
+  }
 }
