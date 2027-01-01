@@ -1,2 +1,20 @@
-{ "name": "strussa", "private": true, "type": "module",
-  "scripts": { "test": "node --test packages/core/vectors.test.mjs", "test:rust": "cd ports/rust && cargo run --release", "test:evm": "cd ports/evm && npm install && npm test", "vectors": "python3 reference/make_vectors.py" } }
+{
+  "name": "strussa",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --test \"packages/core/*.test.ts\"",
+    "typecheck": "tsc -p packages/core && tsc -p packages/core/tsconfig.test.json",
+    "test:reference": "python3 reference/verify_vectors.py",
+    "test:rust": "cd ports/rust && cargo run --release",
+    "test:evm": "cd ports/evm && npm install && npm test",
+    "vectors": "python3 reference/make_vectors.py"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}

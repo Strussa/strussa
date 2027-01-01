@@ -11,10 +11,10 @@ Dates follow the company plan. Each task is done only when its "Done when" line 
 Done when: a pull request fails if any checker disagrees with the vectors.
 
 ## Task 1: core package (by 10 January)
-- [ ] Convert `packages/core/bridge.mjs` to TypeScript
-- [ ] Replace `node:crypto` with a small audited hashing library that runs in browsers
-- [ ] Add `canonicalize`, `solve` and `findBuildOrder`
-- [ ] Return the busiest link and its percentage of limit, for the display only
+- [x] Convert `packages/core/bridge.mjs` to TypeScript
+- [x] Replace `node:crypto` with a small audited hashing library that runs in browsers
+- [x] Add `canonicalize`, `solve` and `findBuildOrder`
+- [x] Return the busiest link and its percentage of limit, for the display only
 
 Done when: 1,000 vectors pass, and `solve` followed by `check` accepts every `OK` design in the vectors.
 

@@ -5,7 +5,10 @@ Strussa is an open protocol for designing networks and proving they work. Bridge
 Read `docs/PROTOCOL.md` before touching a checker. Work through `docs/BUILD_PLAN.md` one task at a time.
 
 ## Commands
-- `npm test`: JavaScript core against the shared vectors
+- `npm ci`: install, once after cloning
+- `npm test`: TypeScript core, including the shared vectors
+- `npm run typecheck`: types, and no Node-only APIs in the core
+- `npm run test:reference`: Python reference against the saved vectors
 - `npm run test:rust`: Rust port
 - `npm run test:evm`: Solidity port
 - `npm run vectors`: rebuild vectors (needs Python and numpy)

@@ -7,10 +7,12 @@ Built by Morain.
 **Status:** prototype. Nothing is deployed or audited. Models are simplified. A passing design is never safe to build.
 
 ## What works today
-The bridge checker exists in Python (reference), JavaScript, Rust and Solidity. All four give the same verdict, score and design ID on the 1,000 cases in `vectors/bridge.json`. The Rust version runs natively and has not been run as a Solana program.
+The bridge checker exists in Python (reference), TypeScript, Rust and Solidity. All four give the same verdict, score and design ID on the 1,000 cases in `vectors/bridge.json`. `packages/core` also has the solver and runs in browsers. The Rust version runs natively and has not been run as a Solana program.
 
 ```
-npm test            # JavaScript
+npm ci              # once
+npm test            # TypeScript, needs Node 24
+npm run test:reference  # Python
 npm run test:rust   # needs Rust
 npm run test:evm    # Solidity in a local EVM
 ```
